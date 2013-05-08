@@ -11,6 +11,7 @@ set(UFC_VERSION_MAJOR "2")
 set(UFC_VERSION_MINOR "1")
 set(UFC_VERSION_MICRO "1")
 set(UFC_VERSION_STRING "${UFC_VERSION_MAJOR}.${UFC_VERSION_MINOR}.${UFC_VERSION_MICRO}")
+set(SWIG_VERSION 1.3)
 
 # Set special link option, see `cmake --help-policy CMP0003`
 if(COMMAND cmake_policy)
@@ -33,9 +34,9 @@ option(UFC_ENABLE_PYTHON "Enable Python extensions." ON)
 # Run tests to find required packages
 
 find_package(PythonInterp QUIET)
-
 # Find Python library corresponding to Python interpreter
 find_package(PythonLibs ${PYTHON_VERSION_STRING} EXACT QUIET)
+message(STATUS ${PYTHON_INCLUDE_PATH})
 
 # Find SWIG
 find_package(SWIG QUIET)
@@ -104,8 +105,8 @@ install(FILES ${UFC_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
 if (UFC_ENABLE_PYTHON AND SWIG_FOUND AND Boost_FOUND)
 
   # Check SWIG version
-  if (${SWIG_VERSION} LESS 2.0)
-      message(ERROR " UFC requires SWIG version 2.0 or greater. You have version ${SWIG_VERSION}. Set UFC_ENABLE_PYTHON to False or install correct SWIG version.")
+  if (${SWIG_VERSION} LESS ${SWIG_VERSION})
+      message(ERROR " UFC requires SWIG version ${SWIG_VERSION} or greater. You have version ${SWIG_VERSION}. Set UFC_ENABLE_PYTHON to False or install correct SWIG version.")
     endif()
 
   # Default to release build (can be overridden by user)
