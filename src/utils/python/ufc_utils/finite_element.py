@@ -153,6 +153,7 @@ public:
   }
 
   /// Create a new class instance
+  //FIXME: We should be able to do that...
   virtual ufc::finite_element* create() const
   {
 %(create)s
@@ -251,6 +252,7 @@ public:
   virtual ufc::finite_element* create_sub_element(unsigned int i) const;
 
   /// Create a new class instance
+  //FIXME: We should be able to do that...
   virtual ufc::finite_element* create() const;
 
 };
@@ -405,4 +407,5 @@ ufc::finite_element* %(classname)s::create() const
 {
 %(create)s
 }
+
 """

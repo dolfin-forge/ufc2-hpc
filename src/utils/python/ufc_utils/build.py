@@ -168,13 +168,14 @@ def extract_declarations(h_files):
 %include <boost_shared_ptr.i>
 
 // Declare which classes should be stored using shared_ptr
-%shared_ptr(ufc::cell_integral)
-%shared_ptr(ufc::dofmap)
-%shared_ptr(ufc::finite_element)
-%shared_ptr(ufc::function)
-%shared_ptr(ufc::form)
-%shared_ptr(ufc::exterior_facet_integral)
-%shared_ptr(ufc::interior_facet_integral)
+// NOTE: We do not want to use shared pointers in dolfin-hpc
+//%shared_ptr(ufc::cell_integral)
+//%shared_ptr(ufc::dofmap)
+//%shared_ptr(ufc::finite_element)
+//%shared_ptr(ufc::function)
+//%shared_ptr(ufc::form)
+//%shared_ptr(ufc::exterior_facet_integral)
+//%shared_ptr(ufc::interior_facet_integral)
 
 // Import types from ufc
 %import(module="ufc") "ufc.h"
