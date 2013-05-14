@@ -34,6 +34,7 @@ public:
 %(cell_shape)s
   }
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the cell shape
   virtual unsigned int topological_dimension() const
   {
@@ -45,7 +46,7 @@ public:
   {
 %(geometric_dimension)s
   }
-
+#endif
   /// Return the dimension of the finite element function space
   virtual unsigned int space_dimension() const
   {
@@ -124,6 +125,8 @@ public:
 %(interpolate_vertex_values)s
   }
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
+
   /// Map coordinate xhat from reference cell to coordinate x in cell
   virtual void map_from_reference_cell(double* x,
                                        const double* xhat,
@@ -140,6 +143,8 @@ public:
 %(map_to_reference_cell)s
   }
 
+#endif
+
   /// Return the number of sub elements (for a mixed element)
   virtual unsigned int num_sub_elements() const
   {
@@ -151,14 +156,13 @@ public:
   {
 %(create_sub_element)s
   }
-
-  /// Create a new class instance
-  //FIXME: We should be able to do that...
+#ifndef UFC_BACKWARD_COMPATIBILITY
+  /// Create a new class instance 
   virtual ufc::finite_element* create() const
   {
 %(create)s
   }
-
+#endif
 };
 """
 
@@ -181,12 +185,13 @@ public:
   /// Return the cell shape
   virtual ufc::shape cell_shape() const;
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the cell shape
   virtual unsigned int topological_dimension() const;
 
   /// Return the geometric dimension of the cell shape
   virtual unsigned int geometric_dimension() const;
-
+#endif
   /// Return the dimension of the finite element function space
   virtual unsigned int space_dimension() const;
 
@@ -235,6 +240,7 @@ public:
                                          const double* dof_values,
                                          const ufc::cell& c) const;
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Map coordinate xhat from reference cell to coordinate x in cell
   virtual void map_from_reference_cell(double* x,
                                        const double* xhat,
@@ -244,6 +250,7 @@ public:
   virtual void map_to_reference_cell(double* xhat,
                                      const double* x,
                                      const ufc::cell& c) const;
+#endif
 
   /// Return the number of sub elements (for a mixed element)
   virtual unsigned int num_sub_elements() const;
@@ -251,10 +258,11 @@ public:
   /// Create a new finite element for sub element i (for a mixed element)
   virtual ufc::finite_element* create_sub_element(unsigned int i) const;
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Create a new class instance
-  //FIXME: We should be able to do that...
   virtual ufc::finite_element* create() const;
 
+#endif
 };
 """
 
@@ -284,6 +292,7 @@ ufc::shape %(classname)s::cell_shape() const
 %(cell_shape)s
 }
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Return the topological dimension of the cell shape
 unsigned int %(classname)s::topological_dimension() const
 {
@@ -295,7 +304,7 @@ unsigned int %(classname)s::geometric_dimension() const
 {
 %(geometric_dimension)s
 }
-
+#endif
 /// Return the dimension of the finite element function space
 unsigned int %(classname)s::space_dimension() const
 {
@@ -374,6 +383,7 @@ void %(classname)s::interpolate_vertex_values(double* vertex_values,
 %(interpolate_vertex_values)s
 }
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Map coordinate xhat from reference cell to coordinate x in cell
 void %(classname)s::map_from_reference_cell(double* x,
                                             const double* xhat,
@@ -389,7 +399,7 @@ void %(classname)s::map_to_reference_cell(double* xhat,
 {
 %(map_to_reference_cell)s
 }
-
+#endif
 /// Return the number of sub elements (for a mixed element)
 unsigned int %(classname)s::num_sub_elements() const
 {
@@ -402,10 +412,11 @@ ufc::finite_element* %(classname)s::create_sub_element(unsigned int i) const
 %(create_sub_element)s
 }
 
+#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Create a new class instance
 ufc::finite_element* %(classname)s::create() const
 {
 %(create)s
 }
-
+#endif
 """

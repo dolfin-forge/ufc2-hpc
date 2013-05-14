@@ -53,6 +53,8 @@ public:
 %(num_coefficients)s
   }
 
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
+
   /// Return the number of cell domains
   virtual unsigned int num_cell_domains() const
   {
@@ -70,19 +72,47 @@ public:
   {
 %(num_interior_facet_domains)s
   }
+#else
 
+  /// Return the number of cell domains
+  virtual unsigned int num_cell_integrals() const
+  {
+%(num_cell_domains)s
+  }
+
+  /// Return the number of exterior facet domains
+  virtual unsigned int num_exterior_facet_integrals() const
+  {
+%(num_exterior_facet_domains)s
+  }
+
+  /// Return the number of interior facet domains
+  virtual unsigned int num_interior_facet_integrals() const
+  {
+%(num_interior_facet_domains)s
+  }
+
+#endif
   /// Create a new finite element for argument function i
   virtual ufc::finite_element* create_finite_element(unsigned int i) const
   {
 %(create_finite_element)s
   }
 
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Create a new dofmap for argument function i
   virtual ufc::dofmap* create_dofmap(unsigned int i) const
   {
 %(create_dofmap)s
   }
+#else
+  /// Create a new dofmap for argument function i
+  virtual ufc::dof_map* create_dof_map(unsigned int i) const
+  {
+%(create_dofmap)s
+  }
 
+#endif
   /// Create a new cell integral on sub domain i
   virtual ufc::cell_integral* create_cell_integral(unsigned int i) const
   {
@@ -139,6 +169,7 @@ public:
   /// Return the number of coefficients (n)
   virtual unsigned int num_coefficients() const;
 
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Return the number of cell domains
   virtual unsigned int num_cell_domains() const;
 
@@ -147,13 +178,28 @@ public:
 
   /// Return the number of interior facet domains
   virtual unsigned int num_interior_facet_domains() const;
+#else
+  /// Return the number of cell domains
+  virtual unsigned int num_cell_integrals() const;
 
+  /// Return the number of exterior facet domains
+  virtual unsigned int num_exterior_facet_integrals() const;
+
+  /// Return the number of interior facet domains
+  virtual unsigned int num_interior_facet_integrals() const;
+
+#endif
   /// Create a new finite element for argument function i
   virtual ufc::finite_element* create_finite_element(unsigned int i) const;
 
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Create a new dofmap for argument function i
   virtual ufc::dofmap* create_dofmap(unsigned int i) const;
+#else
+  /// Create a new dofmap for argument function i
+  virtual ufc::dof_map* create_dof_map(unsigned int i) const;
 
+#endif
   /// Create a new cell integral on sub domain i
   virtual ufc::cell_integral* create_cell_integral(unsigned int i) const;
 
@@ -196,7 +242,7 @@ unsigned int %(classname)s::num_coefficients() const
 {
 %(num_coefficients)s
 }
-
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
 /// Return the number of cell domains
 unsigned int %(classname)s::num_cell_domains() const
 {
@@ -214,6 +260,27 @@ unsigned int %(classname)s::num_interior_facet_domains() const
 {
 %(num_interior_facet_domains)s
 }
+#else
+
+/// Return the number of cell domains
+unsigned int %(classname)s::num_cell_integrals() const
+{
+%(num_cell_domains)s
+}
+
+/// Return the number of exterior facet domains
+unsigned int %(classname)s::num_exterior_facet_integrals() const
+{
+%(num_exterior_facet_domains)s
+}
+
+/// Return the number of interior facet domains
+unsigned int %(classname)s::num_interior_facet_integrals() const
+{
+%(num_interior_facet_domains)s
+}
+
+#endif
 
 /// Create a new finite element for argument function i
 ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
@@ -221,12 +288,20 @@ ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
 %(create_finite_element)s
 }
 
+ #ifndef UFC_BACKWARD_COMPATIBILITY 
 /// Create a new dofmap for argument function i
 ufc::dofmap* %(classname)s::create_dofmap(unsigned int i) const
 {
 %(create_dofmap)s
 }
+#else
 
+/// Create a new dofmap for argument function i
+ufc::dof_map* %(classname)s::create_dof_map(unsigned int i) const
+{
+%(create_dofmap)s
+}
+#endif
 /// Create a new cell integral on sub domain i
 ufc::cell_integral* %(classname)s::create_cell_integral(unsigned int i) const
 {
