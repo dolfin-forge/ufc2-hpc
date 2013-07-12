@@ -141,12 +141,15 @@ namespace ufc
     /// Return the dimension of the value space for axis i
     virtual unsigned int value_dimension(unsigned int i) const = 0;
 
+    /// Return the degree of the finite element
+    virtual unsigned int degree() const = 0;
+
     /// Evaluate basis function i at given point in cell
     virtual void evaluate_basis(unsigned int i,
                                 double* values,
                                 const double* coordinates,
                                 const cell& c) const = 0;
- 
+
   #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Evaluate all basis functions at given point in cell
     virtual void evaluate_basis_all(double* values,
@@ -231,7 +234,7 @@ namespace ufc
 
   #ifndef UFC_BACKWARD_COMPATIBILITY
   class dofmap
-  #else 
+  #else
   class dof_map
   #endif
   {
@@ -243,7 +246,7 @@ namespace ufc
 
     /// Destructor
     virtual ~dofmap() {}
-  #else 
+  #else
     /// Constructor
     dof_map() {}
 
@@ -251,7 +254,7 @@ namespace ufc
     virtual ~dof_map() {}
   #endif
 
-   
+
 
     /// Return a string identifying the dofmap
     virtual const char* signature() const = 0;
