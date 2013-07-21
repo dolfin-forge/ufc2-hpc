@@ -65,12 +65,6 @@ public:
 %(value_dimension)s
   }
 
-  /// Return the degree of the finite element
-  virtual unsigned int degree() const
-  {
-%(degree)s
-  }
-
   /// Evaluate basis function i at given point in cell
   virtual void evaluate_basis(unsigned int i,
                               double* values,
