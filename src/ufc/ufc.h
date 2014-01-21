@@ -255,9 +255,6 @@ namespace ufc
   #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Return the topological dimension of the associated cell shape
     virtual unsigned int topological_dimension() const = 0;
-
-    /// Return the geometric dimension of the associated cell shape
-    virtual unsigned int geometric_dimension() const = 0;
   #endif
 
     /// Return the dimension of the global finite element function space
@@ -272,7 +269,7 @@ namespace ufc
     virtual unsigned int local_dimension() const = 0;
   #endif
 
-    // Return the geometric dimension of the coordinates this dof map provides
+    /// Return the geometric dimension of the associated cell shape
     virtual unsigned int geometric_dimension() const = 0;
 
     /// Return the number of dofs on each cell facet
