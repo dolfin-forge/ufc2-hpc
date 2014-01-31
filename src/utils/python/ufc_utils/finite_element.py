@@ -92,6 +92,16 @@ public:
 %(evaluate_basis_derivatives)s
   }
 
+  /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
+  virtual void evaluate_reference_basis_derivatives(unsigned int i,
+                                          unsigned int n,
+                                          double* values,
+                                          const double* coordinates,
+                                          const ufc::cell& c) const
+  {
+%(evaluate_reference_basis_derivatives)s
+  }
+
   /// Evaluate order n derivatives of all basis functions at given point in cell
   virtual void evaluate_basis_derivatives_all(unsigned int n,
                                               double* values,
@@ -99,6 +109,15 @@ public:
                                               const ufc::cell& c) const
   {
 %(evaluate_basis_derivatives_all)s
+  }
+
+  /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
+  virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
+                                              double* values,
+                                              const double* coordinates,
+                                              const ufc::cell& c) const
+  {
+%(evaluate_reference_basis_derivatives_all)s
   }
 
   /// Evaluate linear functional for dof i on the function f
@@ -219,8 +238,21 @@ public:
                                           const double* coordinates,
                                           const ufc::cell& c) const;
 
+  /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
+  virtual void evaluate_reference_basis_derivatives(unsigned int i,
+                                          unsigned int n,
+                                          double* values,
+                                          const double* coordinates,
+                                          const ufc::cell& c) const;
+
   /// Evaluate order n derivatives of all basis functions at given point in cell
   virtual void evaluate_basis_derivatives_all(unsigned int n,
+                                              double* values,
+                                              const double* coordinates,
+                                              const ufc::cell& c) const;
+
+  /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
+  virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
                                               double* values,
                                               const double* coordinates,
                                               const ufc::cell& c) const;
@@ -350,6 +382,16 @@ void %(classname)s::evaluate_basis_derivatives(unsigned int i,
 %(evaluate_basis_derivatives)s
 }
 
+/// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
+void %(classname)s::evaluate_reference_basis_derivatives(unsigned int i,
+                                               unsigned int n,
+                                               double* values,
+                                               const double* coordinates,
+                                               const ufc::cell& c) const
+{
+%(evaluate_reference_basis_derivatives)s
+}
+
 /// Evaluate order n derivatives of all basis functions at given point in cell
 void %(classname)s::evaluate_basis_derivatives_all(unsigned int n,
                                                    double* values,
@@ -357,6 +399,15 @@ void %(classname)s::evaluate_basis_derivatives_all(unsigned int n,
                                                    const ufc::cell& c) const
 {
 %(evaluate_basis_derivatives_all)s
+}
+
+/// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
+void %(classname)s::evaluate_reference_basis_derivatives_all(unsigned int n,
+                                                   double* values,
+                                                   const double* coordinates,
+                                                   const ufc::cell& c) const
+{
+%(evaluate_reference_basis_derivatives_all)s
 }
 
 /// Evaluate linear functional for dof i on the function f

@@ -158,12 +158,44 @@ namespace ufc
                                             double* values,
                                             const double* coordinates,
                                             const cell& c) const = 0;
+    
+#ifndef UFC_BACKWARD_COMPATIBILITY
+    /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
+    virtual void evaluate_reference_basis_derivatives(unsigned int i,
+                                            unsigned int n,
+                                            double* values,
+                                            const double* coordinates,
+                                            const cell& c) const = 0;
+#else
+    /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
+    virtual void evaluate_reference_basis_derivatives(unsigned int i,
+                                            unsigned int n,
+                                            double* values,
+                                            const double* coordinates,
+                                            const cell& c) const
+    { throw std::runtime_error("Not implemented."); }
+  #endif
 
     /// Evaluate order n derivatives of all basis functions at given point in cell
     virtual void evaluate_basis_derivatives_all(unsigned int n,
                                                 double* values,
                                                 const double* coordinates,
                                                 const cell& c) const = 0;
+
+#ifndef UFC_BACKWARD_COMPATIBILITY
+    /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
+    virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
+                                                double* values,
+                                                const double* coordinates,
+                                                const cell& c) const = 0;
+#else
+    /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
+    virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
+                                                double* values,
+                                                const double* coordinates,
+                                                const cell& c) const
+    { throw std::runtime_error("Not implemented."); }
+  #endif
 
     /// Evaluate linear functional for dof i on the function f
     virtual double evaluate_dof(unsigned int i,
