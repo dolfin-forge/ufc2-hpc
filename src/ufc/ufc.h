@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 2.1.1.
+// This is UFC (Unified Form-assembly Code) v. 2.1.2.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -8,11 +8,11 @@
 
 #define UFC_VERSION_MAJOR 2
 #define UFC_VERSION_MINOR 1
-#define UFC_VERSION_MAINTENANCE 1
+#define UFC_VERSION_MAINTENANCE 2
 
 #include <stdexcept>
 
-const char UFC_VERSION[] = "2.1.1";
+const char UFC_VERSION[] = "2.1.2";
 
 namespace ufc
 {
@@ -121,16 +121,11 @@ namespace ufc
     /// Return the cell shape
     virtual shape cell_shape() const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
-  // omitted for backward compatibility code -------------
-
     /// Return the topological dimension of the cell shape
     virtual unsigned int topological_dimension() const = 0;
 
     /// Return the geometric dimension of the cell shape
     virtual unsigned int geometric_dimension() const = 0;
- // end omit ---------------------------------------------
-  #endif
 
     /// Return the dimension of the finite element function space
     virtual unsigned int space_dimension() const = 0;
@@ -146,7 +141,7 @@ namespace ufc
                                 double* values,
                                 const double* coordinates,
                                 const cell& c) const = 0;
- 
+
     /// Evaluate all basis functions at given point in cell
     virtual void evaluate_basis_all(double* values,
                                     const double* coordinates,
@@ -223,7 +218,6 @@ namespace ufc
     virtual void map_to_reference_cell(double* xhat,
                                        const double* x,
                                        const cell& c) const = 0;
-
   // end omit ---------------------------------------------
   #endif
     /// Return the number of sub elements (for a mixed element)
@@ -236,7 +230,7 @@ namespace ufc
   // omitted for backward compatibility code -------------
     /// Create a new class instance
     virtual finite_element* create() const = 0;
- // end omit ---------------------------------------------
+  // end omit ---------------------------------------------
   #endif
 
   };
@@ -246,7 +240,7 @@ namespace ufc
 
   #ifndef UFC_BACKWARD_COMPATIBILITY
   class dofmap
-  #else 
+  #else
   class dof_map
   #endif
   {
@@ -258,7 +252,7 @@ namespace ufc
 
     /// Destructor
     virtual ~dofmap() {}
-  #else 
+  #else
     /// Constructor
     dof_map() {}
 
@@ -266,7 +260,7 @@ namespace ufc
     virtual ~dof_map() {}
   #endif
 
-   
+
 
     /// Return a string identifying the dofmap
     virtual const char* signature() const = 0;

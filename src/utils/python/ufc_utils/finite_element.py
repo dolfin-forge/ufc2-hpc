@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.1.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.2.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -34,7 +34,6 @@ public:
 %(cell_shape)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the cell shape
   virtual unsigned int topological_dimension() const
   {
@@ -46,7 +45,7 @@ public:
   {
 %(geometric_dimension)s
   }
-#endif
+
   /// Return the dimension of the finite element function space
   virtual unsigned int space_dimension() const
   {
@@ -204,13 +203,12 @@ public:
   /// Return the cell shape
   virtual ufc::shape cell_shape() const;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the cell shape
   virtual unsigned int topological_dimension() const;
 
   /// Return the geometric dimension of the cell shape
   virtual unsigned int geometric_dimension() const;
-#endif
+
   /// Return the dimension of the finite element function space
   virtual unsigned int space_dimension() const;
 
@@ -324,7 +322,6 @@ ufc::shape %(classname)s::cell_shape() const
 %(cell_shape)s
 }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Return the topological dimension of the cell shape
 unsigned int %(classname)s::topological_dimension() const
 {
@@ -336,7 +333,7 @@ unsigned int %(classname)s::geometric_dimension() const
 {
 %(geometric_dimension)s
 }
-#endif
+
 /// Return the dimension of the finite element function space
 unsigned int %(classname)s::space_dimension() const
 {
