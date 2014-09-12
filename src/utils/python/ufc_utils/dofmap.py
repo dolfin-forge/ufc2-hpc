@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.2.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.3.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -7,20 +7,12 @@ dofmap_combined = """\
 /// This class defines the interface for a local-to-global mapping of
 /// degrees of freedom (dofs).
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 class %(classname)s: public ufc::dofmap
-#else 
-class %(classname)s: public ufc::dof_map
-#endif
 {%(members)s
 public:
 
   /// Constructor
-#ifndef UFC_BACKWARD_COMPATIBILITY
   %(classname)s(%(constructor_arguments)s) : ufc::dofmap()%(initializer_list)s
-#else
-  %(classname)s(%(constructor_arguments)s) : ufc::dof_map()%(initializer_list)s
-#endif
   {
 %(constructor)s
   }
@@ -62,7 +54,6 @@ public:
 %(init_cell_finalize)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the associated cell shape
   virtual unsigned int topological_dimension() const
   {
@@ -74,7 +65,7 @@ public:
   {
 %(geometric_dimension)s
   }
-#endif
+
   /// Return the dimension of the global finite element function space
   virtual unsigned int global_dimension() const
   {
@@ -94,19 +85,11 @@ public:
 %(max_local_dimension)s
   }
 #else
-
   /// Return the dimension of the local finite element function space for a cell
   virtual unsigned int local_dimension() const
   {
 %(local_dimension)s
   }
-
-  /// Return the maximum dimension of the local finite element function space
-  virtual unsigned int geometric_dimension() const
-  {
-%(geometric_dimension)s
-  }
-
 #endif
 
   /// Return the number of dofs on each cell facet
@@ -150,7 +133,6 @@ public:
 %(tabulate_coordinates)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the number of sub dofmaps (for a mixed element)
   virtual unsigned int num_sub_dofmaps() const
   {
@@ -168,19 +150,6 @@ public:
   {
 %(create)s
   }
-#else
-  /// Return the number of sub dofmaps (for a mixed element)
-  virtual unsigned int num_sub_dof_maps() const
-  {
-%(num_sub_dofmaps)s
-  }
-
-  /// Create a new dofmap for sub dofmap i (for a mixed element)
-  virtual ufc::dof_map* create_sub_dof_map(unsigned int i) const
-  {
-%(create_sub_dofmap)s
-  }
-#endif
 
 };
 """
@@ -189,11 +158,7 @@ dofmap_header = """\
 /// This class defines the interface for a local-to-global mapping of
 /// degrees of freedom (dofs).
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 class %(classname)s: public ufc::dofmap
-#else
-class %(classname)s: public ufc::dof_map
-#endif
 {%(members)s
 public:
 
@@ -219,13 +184,11 @@ public:
   /// Finish initialization of dofmap for cells
   virtual void init_cell_finalize();
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the topological dimension of the associated cell shape
   virtual unsigned int topological_dimension() const;
 
   /// Return the geometric dimension of the associated cell shape
   virtual unsigned int geometric_dimension() const;
-#endif
 
   /// Return the dimension of the global finite element function space
   virtual unsigned int global_dimension() const;
@@ -237,13 +200,10 @@ public:
   /// Return the maximum dimension of the local finite element function space
   virtual unsigned int max_local_dimension() const;
 #else
-
   /// Return the dimension of the local finite element function space for a cell
   virtual unsigned int local_dimension() const;
-
-  /// Return the maximum dimension of the local finite element function space
-  virtual unsigned int geometric_dimension() const;
 #endif
+
   /// Return the number of dofs on each cell facet
   virtual unsigned int num_facet_dofs() const;
 
@@ -267,7 +227,6 @@ public:
   virtual void tabulate_coordinates(double** coordinates,
                                     const ufc::cell& c) const;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the number of sub dofmaps (for a mixed element)
   virtual unsigned int num_sub_dofmaps() const;
 
@@ -276,13 +235,7 @@ public:
 
   /// Create a new class instance
   virtual ufc::dofmap* create() const;
-#else
-  /// Return the number of sub dofmaps (for a mixed element)
-  virtual unsigned int num_sub_dof_maps() const;
 
-  /// Create a new dofmap for sub dofmap i (for a mixed element)
-  virtual ufc::dof_map* create_sub_dof_map(unsigned int i) const;
-#endif
 };
 """
 
@@ -290,11 +243,7 @@ dofmap_implementation = """\
 /// Constructor
 
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 %(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::dofmap()%(initializer_list)s
-#else
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::dof_map()%(initializer_list)s
-#endif
 {
 %(constructor)s
 }
@@ -336,7 +285,6 @@ void %(classname)s::init_cell_finalize()
 %(init_cell_finalize)s
 }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Return the topological dimension of the associated cell shape
 unsigned int %(classname)s::topological_dimension() const
 {
@@ -348,7 +296,7 @@ unsigned int %(classname)s::geometric_dimension() const
 {
 %(geometric_dimension)s
 }
-#endif
+
 /// Return the dimension of the global finite element function space
 unsigned int %(classname)s::global_dimension() const
 {
@@ -368,20 +316,13 @@ unsigned int %(classname)s::max_local_dimension() const
 %(max_local_dimension)s
 }
 #else
-
 /// Return the dimension of the local finite element function space for a cell
 unsigned int %(classname)s::local_dimension() const
 {
 %(local_dimension)s
 }
-
-/// Return the maximum dimension of the local finite element function space
-unsigned int %(classname)s::geometric_dimension() const
-{
-%(geometric_dimension)s
-}
-
 #endif
+
 /// Return the number of dofs on each cell facet
 unsigned int %(classname)s::num_facet_dofs() const
 {
@@ -423,7 +364,6 @@ void %(classname)s::tabulate_coordinates(double** coordinates,
 %(tabulate_coordinates)s
 }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Return the number of sub dofmaps (for a mixed element)
 unsigned int %(classname)s::num_sub_dofmaps() const
 {
@@ -441,19 +381,5 @@ ufc::dofmap* %(classname)s::create() const
 {
 %(create)s
 }
-#else
 
-/// Return the number of sub dofmaps (for a mixed element)
-unsigned int %(classname)s::num_sub_dof_maps() const
-{
-%(num_sub_dofmaps)s
-}
-
-/// Create a new dofmap for sub dofmap i (for a mixed element)
-ufc::dof_map* %(classname)s::create_sub_dof_map(unsigned int i) const
-{
-%(create_sub_dofmap)s
-}
-
-#endif
 """

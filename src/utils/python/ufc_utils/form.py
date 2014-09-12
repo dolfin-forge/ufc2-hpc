@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.2.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.3.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -99,20 +99,12 @@ public:
 %(create_finite_element)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Create a new dofmap for argument function i
   virtual ufc::dofmap* create_dofmap(unsigned int i) const
   {
 %(create_dofmap)s
   }
-#else
-  /// Create a new dofmap for argument function i
-  virtual ufc::dof_map* create_dof_map(unsigned int i) const
-  {
-%(create_dofmap)s
-  }
 
-#endif
   /// Create a new cell integral on sub domain i
   virtual ufc::cell_integral* create_cell_integral(unsigned int i) const
   {
@@ -192,14 +184,9 @@ public:
   /// Create a new finite element for argument function i
   virtual ufc::finite_element* create_finite_element(unsigned int i) const;
 
- #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Create a new dofmap for argument function i
   virtual ufc::dofmap* create_dofmap(unsigned int i) const;
-#else
-  /// Create a new dofmap for argument function i
-  virtual ufc::dof_map* create_dof_map(unsigned int i) const;
 
-#endif
   /// Create a new cell integral on sub domain i
   virtual ufc::cell_integral* create_cell_integral(unsigned int i) const;
 
@@ -242,7 +229,8 @@ unsigned int %(classname)s::num_coefficients() const
 {
 %(num_coefficients)s
 }
- #ifndef UFC_BACKWARD_COMPATIBILITY 
+
+#ifndef UFC_BACKWARD_COMPATIBILITY 
 /// Return the number of cell domains
 unsigned int %(classname)s::num_cell_domains() const
 {
@@ -261,7 +249,6 @@ unsigned int %(classname)s::num_interior_facet_domains() const
 %(num_interior_facet_domains)s
 }
 #else
-
 /// Return the number of cell domains
 unsigned int %(classname)s::num_cell_integrals() const
 {
@@ -279,7 +266,6 @@ unsigned int %(classname)s::num_interior_facet_integrals() const
 {
 %(num_interior_facet_domains)s
 }
-
 #endif
 
 /// Create a new finite element for argument function i
@@ -288,20 +274,12 @@ ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
 %(create_finite_element)s
 }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY 
 /// Create a new dofmap for argument function i
 ufc::dofmap* %(classname)s::create_dofmap(unsigned int i) const
 {
 %(create_dofmap)s
 }
-#else
 
-/// Create a new dofmap for argument function i
-ufc::dof_map* %(classname)s::create_dof_map(unsigned int i) const
-{
-%(create_dofmap)s
-}
-#endif
 /// Create a new cell integral on sub domain i
 ufc::cell_integral* %(classname)s::create_cell_integral(unsigned int i) const
 {

@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.2.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.3.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -174,13 +174,13 @@ public:
   {
 %(create_sub_element)s
   }
-#ifndef UFC_BACKWARD_COMPATIBILITY
+
   /// Create a new class instance 
   virtual ufc::finite_element* create() const
   {
 %(create)s
   }
-#endif
+
 };
 """
 
@@ -288,11 +288,9 @@ public:
   /// Create a new finite element for sub element i (for a mixed element)
   virtual ufc::finite_element* create_sub_element(unsigned int i) const;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Create a new class instance
   virtual ufc::finite_element* create() const;
 
-#endif
 };
 """
 
@@ -448,6 +446,7 @@ void %(classname)s::map_to_reference_cell(double* xhat,
 %(map_to_reference_cell)s
 }
 #endif
+
 /// Return the number of sub elements (for a mixed element)
 unsigned int %(classname)s::num_sub_elements() const
 {
@@ -460,11 +459,10 @@ ufc::finite_element* %(classname)s::create_sub_element(unsigned int i) const
 %(create_sub_element)s
 }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Create a new class instance
 ufc::finite_element* %(classname)s::create() const
 {
 %(create)s
 }
-#endif
+
 """

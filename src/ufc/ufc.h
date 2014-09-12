@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 2.1.2.
+// This is UFC (Unified Form-assembly Code) v. 2.1.3.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -8,11 +8,11 @@
 
 #define UFC_VERSION_MAJOR 2
 #define UFC_VERSION_MINOR 1
-#define UFC_VERSION_MAINTENANCE 2
+#define UFC_VERSION_MAINTENANCE 3
 
 #include <stdexcept>
 
-const char UFC_VERSION[] = "2.1.2";
+const char UFC_VERSION[] = "2.1.3";
 
 namespace ufc
 {
@@ -153,23 +153,13 @@ namespace ufc
                                             double* values,
                                             const double* coordinates,
                                             const cell& c) const = 0;
-    
-#ifndef UFC_BACKWARD_COMPATIBILITY
+
     /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
     virtual void evaluate_reference_basis_derivatives(unsigned int i,
                                             unsigned int n,
                                             double* values,
                                             const double* coordinates,
                                             const cell& c) const = 0;
-#else
-    /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
-    virtual void evaluate_reference_basis_derivatives(unsigned int i,
-                                            unsigned int n,
-                                            double* values,
-                                            const double* coordinates,
-                                            const cell& c) const
-    { throw std::runtime_error("Not implemented."); }
-  #endif
 
     /// Evaluate order n derivatives of all basis functions at given point in cell
     virtual void evaluate_basis_derivatives_all(unsigned int n,
@@ -177,20 +167,11 @@ namespace ufc
                                                 const double* coordinates,
                                                 const cell& c) const = 0;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
     virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
                                                 double* values,
                                                 const double* coordinates,
                                                 const cell& c) const = 0;
-#else
-    /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
-    virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
-                                                double* values,
-                                                const double* coordinates,
-                                                const cell& c) const
-    { throw std::runtime_error("Not implemented."); }
-  #endif
 
     /// Evaluate linear functional for dof i on the function f
     virtual double evaluate_dof(unsigned int i,
@@ -207,7 +188,7 @@ namespace ufc
                                            const double* dof_values,
                                            const cell& c) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
   // omitted for backward compatibility code -------------
     /// Map coordinate xhat from reference cell to coordinate x in cell
     virtual void map_from_reference_cell(double* x,
@@ -219,48 +200,31 @@ namespace ufc
                                        const double* x,
                                        const cell& c) const = 0;
   // end omit ---------------------------------------------
-  #endif
+#endif
+
     /// Return the number of sub elements (for a mixed element)
     virtual unsigned int num_sub_elements() const = 0;
 
     /// Create a new finite element for sub element i (for a mixed element)
     virtual finite_element* create_sub_element(unsigned int i) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
-  // omitted for backward compatibility code -------------
     /// Create a new class instance
     virtual finite_element* create() const = 0;
-  // end omit ---------------------------------------------
-  #endif
 
   };
 
   /// This class defines the interface for a local-to-global mapping of
   /// degrees of freedom (dofs).
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
   class dofmap
-  #else
-  class dof_map
-  #endif
   {
   public:
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Constructor
     dofmap() {}
 
     /// Destructor
     virtual ~dofmap() {}
-  #else
-    /// Constructor
-    dof_map() {}
-
-    /// Destructor
-    virtual ~dof_map() {}
-  #endif
-
-
 
     /// Return a string identifying the dofmap
     virtual const char* signature() const = 0;
@@ -278,25 +242,24 @@ namespace ufc
     /// Finish initialization of dofmap for cells
     virtual void init_cell_finalize() = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Return the topological dimension of the associated cell shape
     virtual unsigned int topological_dimension() const = 0;
-  #endif
+
+    /// Return the geometric dimension of the associated cell shape
+    virtual unsigned int geometric_dimension() const = 0;
 
     /// Return the dimension of the global finite element function space
     virtual unsigned int global_dimension() const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Return the dimension of the local finite element function space for a cell
     virtual unsigned int local_dimension(const cell& c) const = 0;
+
     /// Return the maximum dimension of the local finite element function space
     virtual unsigned int max_local_dimension() const = 0;
-  #else
+#else
     virtual unsigned int local_dimension() const = 0;
-  #endif
-
-    /// Return the geometric dimension of the associated cell shape
-    virtual unsigned int geometric_dimension() const = 0;
+#endif
 
     /// Return the number of dofs on each cell facet
     virtual unsigned int num_facet_dofs() const = 0;
@@ -321,7 +284,6 @@ namespace ufc
     virtual void tabulate_coordinates(double** coordinates,
                                       const cell& c) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Return the number of sub dofmaps (for a mixed element)
     virtual unsigned int num_sub_dofmaps() const = 0;
 
@@ -330,13 +292,6 @@ namespace ufc
 
     /// Create a new class instance
     virtual dofmap* create() const = 0;
-  #else
-    /// Return the number of sub dof maps (for a mixed element)
-    virtual unsigned int num_sub_dof_maps() const = 0;
-
-    /// Create a new dof_map for sub dof map i (for a mixed element)
-    virtual dof_map* create_sub_dof_map(unsigned int i) const = 0;
-  #endif
 
   };
 
@@ -360,7 +315,7 @@ namespace ufc
                                  const double * const * w,
                                  const cell& c) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Tabulate the tensor for the contribution from a local cell
     /// using the specified reference cell quadrature points/weights
     virtual void tabulate_tensor(double* A,
@@ -369,7 +324,7 @@ namespace ufc
                                  unsigned int num_quadrature_points,
                                  const double * const * quadrature_points,
                                  const double* quadrature_weights) const = 0;
-  #endif
+#endif
   };
 
   /// This class defines the interface for the tabulation of the
@@ -392,7 +347,7 @@ namespace ufc
                                  const cell& c,
                                  unsigned int facet) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Tabulate the tensor for the contribution from a local exterior facet
     /// using the specified reference cell quadrature points/weights
     virtual void tabulate_tensor(double* A,
@@ -401,7 +356,7 @@ namespace ufc
                                  unsigned int num_quadrature_points,
                                  const double * const * quadrature_points,
                                  const double* quadrature_weights) const = 0;
-  #endif
+#endif
   };
 
   /// This class defines the interface for the tabulation of the
@@ -426,7 +381,7 @@ namespace ufc
                                  unsigned int facet0,
                                  unsigned int facet1) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Tabulate the tensor for the contribution from a local interior facet
     /// using the specified reference cell quadrature points/weights
     virtual void tabulate_tensor(double* A,
@@ -435,7 +390,7 @@ namespace ufc
                                  unsigned int num_quadrature_points,
                                  const double * const * quadrature_points,
                                  const double* quadrature_weights) const = 0;
-  #endif
+#endif
   };
 
   /// This class defines the interface for the assembly of the global
@@ -472,7 +427,7 @@ namespace ufc
     /// Return the number of coefficients (n)
     virtual unsigned int num_coefficients() const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
+#ifndef UFC_BACKWARD_COMPATIBILITY
     /// Return the number of cell domains
     virtual unsigned int num_cell_domains() const = 0;
 
@@ -481,7 +436,7 @@ namespace ufc
 
     /// Return the number of interior facet domains
     virtual unsigned int num_interior_facet_domains() const = 0;
-  #else
+#else
        /// Return the number of cell integrals
     virtual unsigned int num_cell_integrals() const = 0;
 
@@ -490,21 +445,13 @@ namespace ufc
 
     /// Return the number of interior facet integrals
     virtual unsigned int num_interior_facet_integrals() const = 0;
-  #endif
+#endif
 
     /// Create a new finite element for argument function i
     virtual finite_element* create_finite_element(unsigned int i) const = 0;
 
-  #ifndef UFC_BACKWARD_COMPATIBILITY
     /// Create a new dofmap for argument function i
     virtual dofmap* create_dofmap(unsigned int i) const = 0;
-  #else
-    /// Create a new dof map for argument function i
-    virtual dof_map* create_dof_map(unsigned int i) const = 0;
-  #endif
-
-
-
 
     /// Create a new cell integral on sub domain i
     virtual cell_integral* create_cell_integral(unsigned int i) const = 0;
