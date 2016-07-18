@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 2.6)
 project(UFC NONE)
 set(UFC_VERSION_MAJOR "2")
 set(UFC_VERSION_MINOR "1")
-set(UFC_VERSION_MICRO "3")
+set(UFC_VERSION_MICRO "4")
 set(UFC_VERSION_STRING "${UFC_VERSION_MAJOR}.${UFC_VERSION_MINOR}.${UFC_VERSION_MICRO}")
 set(SWIG_VERSION 1.3)
 
@@ -26,6 +26,7 @@ set(CMAKE_MODULE_PATH "${UFC_CMAKE_DIR}/modules")
 # Options
 
 option(UFC_ENABLE_PYTHON "Enable Python extensions." TRUE)
+option(UFC_ENABLE_SWIG   "Enable SWIG bindings."     FALSE)
 
 #------------------------------------------------------------------------------
 # Run tests to find required packages
@@ -42,6 +43,8 @@ find_package(PythonInterp QUIET)
 find_package(PythonLibs ${PYTHON_VERSION_STRING} EXACT QUIET)
 message(STATUS ${PYTHON_INCLUDE_PATH})
 
+if(UFC_ENABLE_SWIG)
+
 # Find SWIG
 find_package(SWIG QUIET)
 include(UseSWIG)
@@ -50,6 +53,8 @@ include(UseSWIG)
 set(Boost_ADDITIONAL_VERSIONS 1.43 1.43.0)
 set(BOOST_ROOT $ENV{BOOST_DIR})
 find_package(Boost 1.36 QUIET)
+
+endif(UFC_ENABLE_SWIG)
 
 #------------------------------------------------------------------------------
 # Get installation path for Python modules
@@ -108,7 +113,7 @@ install(FILES ${UFC_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
 #------------------------------------------------------------------------------
 # Build SWIG extension and install
 
-if (UFC_ENABLE_PYTHON AND SWIG_FOUND AND Boost_FOUND)
+if (UFC_ENABLE_PYTHON AND UFC_ENABLE_SWIG AND SWIG_FOUND AND Boost_FOUND)
 #===DEADZONE===================================================================
 
 # Check SWIG version
