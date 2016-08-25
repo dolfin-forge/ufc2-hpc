@@ -91,16 +91,6 @@ public:
 %(evaluate_basis_derivatives)s
   }
 
-  /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
-  void evaluate_reference_basis_derivatives(unsigned int i,
-                                          unsigned int n,
-                                          double* values,
-                                          const double* coordinates,
-                                          const ufc::cell& c) const
-  {
-%(evaluate_reference_basis_derivatives)s
-  }
-
   /// Evaluate order n derivatives of all basis functions at given point in cell
   void evaluate_basis_derivatives_all(unsigned int n,
                                               double* values,
@@ -108,15 +98,6 @@ public:
                                               const ufc::cell& c) const
   {
 %(evaluate_basis_derivatives_all)s
-  }
-
-  /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
-  void evaluate_reference_basis_derivatives_all(unsigned int n,
-                                              double* values,
-                                              const double* coordinates,
-                                              const ufc::cell& c) const
-  {
-%(evaluate_reference_basis_derivatives_all)s
   }
 
   /// Evaluate linear functional for dof i on the function f
@@ -143,8 +124,6 @@ public:
 %(interpolate_vertex_values)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
-
   /// Map coordinate xhat from reference cell to coordinate x in cell
   void map_from_reference_cell(double* x,
                                        const double* xhat,
@@ -160,8 +139,6 @@ public:
   {
 %(map_to_reference_cell)s
   }
-
-#endif
 
   /// Return the number of sub elements (for a mixed element)
   unsigned int num_sub_elements() const
@@ -236,21 +213,8 @@ public:
                                           const double* coordinates,
                                           const ufc::cell& c) const;
 
-  /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
-  void evaluate_reference_basis_derivatives(unsigned int i,
-                                          unsigned int n,
-                                          double* values,
-                                          const double* coordinates,
-                                          const ufc::cell& c) const;
-
   /// Evaluate order n derivatives of all basis functions at given point in cell
   void evaluate_basis_derivatives_all(unsigned int n,
-                                              double* values,
-                                              const double* coordinates,
-                                              const ufc::cell& c) const;
-
-  /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
-  void evaluate_reference_basis_derivatives_all(unsigned int n,
                                               double* values,
                                               const double* coordinates,
                                               const ufc::cell& c) const;
@@ -270,7 +234,6 @@ public:
                                          const double* dof_values,
                                          const ufc::cell& c) const;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Map coordinate xhat from reference cell to coordinate x in cell
   void map_from_reference_cell(double* x,
                                        const double* xhat,
@@ -280,7 +243,6 @@ public:
   void map_to_reference_cell(double* xhat,
                                      const double* x,
                                      const ufc::cell& c) const;
-#endif
 
   /// Return the number of sub elements (for a mixed element)
   unsigned int num_sub_elements() const;
@@ -377,16 +339,6 @@ void %(classname)s::evaluate_basis_derivatives(unsigned int i,
 %(evaluate_basis_derivatives)s
 }
 
-/// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
-void %(classname)s::evaluate_reference_basis_derivatives(unsigned int i,
-                                               unsigned int n,
-                                               double* values,
-                                               const double* coordinates,
-                                               const ufc::cell& c) const
-{
-%(evaluate_reference_basis_derivatives)s
-}
-
 /// Evaluate order n derivatives of all basis functions at given point in cell
 void %(classname)s::evaluate_basis_derivatives_all(unsigned int n,
                                                    double* values,
@@ -394,15 +346,6 @@ void %(classname)s::evaluate_basis_derivatives_all(unsigned int n,
                                                    const ufc::cell& c) const
 {
 %(evaluate_basis_derivatives_all)s
-}
-
-/// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
-void %(classname)s::evaluate_reference_basis_derivatives_all(unsigned int n,
-                                                   double* values,
-                                                   const double* coordinates,
-                                                   const ufc::cell& c) const
-{
-%(evaluate_reference_basis_derivatives_all)s
 }
 
 /// Evaluate linear functional for dof i on the function f
@@ -429,7 +372,6 @@ void %(classname)s::interpolate_vertex_values(double* vertex_values,
 %(interpolate_vertex_values)s
 }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
 /// Map coordinate xhat from reference cell to coordinate x in cell
 void %(classname)s::map_from_reference_cell(double* x,
                                             const double* xhat,
@@ -445,7 +387,6 @@ void %(classname)s::map_to_reference_cell(double* xhat,
 {
 %(map_to_reference_cell)s
 }
-#endif
 
 /// Return the number of sub elements (for a mixed element)
 unsigned int %(classname)s::num_sub_elements() const

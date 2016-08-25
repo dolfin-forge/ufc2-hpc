@@ -12,7 +12,7 @@
 
 #include <stdexcept>
 
-const char UFC_VERSION[] = "2.1.3";
+const char UFC_VERSION[] = "2.1.4";
 
 namespace ufc
 {
@@ -154,21 +154,8 @@ namespace ufc
                                             const double* coordinates,
                                             const cell& c) const = 0;
 
-    /// Evaluate order n derivatives of basis function i at given point in dolfin reference cell
-    virtual void evaluate_reference_basis_derivatives(unsigned int i,
-                                            unsigned int n,
-                                            double* values,
-                                            const double* coordinates,
-                                            const cell& c) const = 0;
-
     /// Evaluate order n derivatives of all basis functions at given point in cell
     virtual void evaluate_basis_derivatives_all(unsigned int n,
-                                                double* values,
-                                                const double* coordinates,
-                                                const cell& c) const = 0;
-
-    /// Evaluate order n derivatives of all basis functions at given point in dolfin reference cell
-    virtual void evaluate_reference_basis_derivatives_all(unsigned int n,
                                                 double* values,
                                                 const double* coordinates,
                                                 const cell& c) const = 0;
@@ -188,8 +175,6 @@ namespace ufc
                                            const double* dof_values,
                                            const cell& c) const = 0;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
-  // omitted for backward compatibility code -------------
     /// Map coordinate xhat from reference cell to coordinate x in cell
     virtual void map_from_reference_cell(double* x,
                                          const double* xhat,
@@ -199,8 +184,6 @@ namespace ufc
     virtual void map_to_reference_cell(double* xhat,
                                        const double* x,
                                        const cell& c) const = 0;
-  // end omit ---------------------------------------------
-#endif
 
     /// Return the number of sub elements (for a mixed element)
     virtual unsigned int num_sub_elements() const = 0;
@@ -437,7 +420,7 @@ namespace ufc
     /// Return the number of interior facet domains
     virtual unsigned int num_interior_facet_domains() const = 0;
 #else
-       /// Return the number of cell integrals
+    /// Return the number of cell integrals
     virtual unsigned int num_cell_integrals() const = 0;
 
     /// Return the number of exterior facet integrals
