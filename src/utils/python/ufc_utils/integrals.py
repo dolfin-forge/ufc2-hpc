@@ -19,13 +19,13 @@ public:
   }
 
   /// Destructor
-  virtual ~%(classname)s()
+  ~%(classname)s()
   {
 %(destructor)s
   }
 
   /// Tabulate the tensor for the contribution from a local cell
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c) const
   {
@@ -34,7 +34,7 @@ public:
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local cell
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,
@@ -60,17 +60,17 @@ public:
   %(classname)s(%(constructor_arguments)s);
 
   /// Destructor
-  virtual ~%(classname)s();
+  ~%(classname)s();
 
   /// Tabulate the tensor for the contribution from a local cell
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c) const;
 
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local cell
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,
@@ -132,13 +132,13 @@ public:
   }
 
   /// Destructor
-  virtual ~%(classname)s()
+  ~%(classname)s()
   {
 %(destructor)s
   }
 
   /// Tabulate the tensor for the contribution from a local exterior facet
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int facet) const
@@ -149,7 +149,7 @@ public:
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local exterior facet
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,
@@ -175,10 +175,10 @@ public:
   %(classname)s(%(constructor_arguments)s);
 
   /// Destructor
-  virtual ~%(classname)s();
+  ~%(classname)s();
 
   /// Tabulate the tensor for the contribution from a local exterior facet
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int facet) const;
@@ -186,7 +186,7 @@ public:
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local exterior facet
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,
@@ -249,13 +249,13 @@ public:
   }
 
   /// Destructor
-  virtual ~%(classname)s()
+  ~%(classname)s()
   {
 %(destructor)s
   }
 
   /// Tabulate the tensor for the contribution from a local interior facet
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c0,
                                const ufc::cell& c1,
@@ -268,7 +268,7 @@ public:
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local interior facet
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,
@@ -294,10 +294,10 @@ public:
   %(classname)s(%(constructor_arguments)s);
 
   /// Destructor
-  virtual ~%(classname)s();
+  ~%(classname)s();
 
   /// Tabulate the tensor for the contribution from a local interior facet
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c0,
                                const ufc::cell& c1,
@@ -307,7 +307,7 @@ public:
  #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Tabulate the tensor for the contribution from a local interior facet
   /// using the specified reference cell quadrature points/weights
-  virtual void tabulate_tensor(double* A,
+  void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int num_quadrature_points,

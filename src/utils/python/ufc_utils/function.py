@@ -17,13 +17,13 @@ public:
   }
 
   /// Destructor
-  virtual ~%(classname)s()
+  ~%(classname)s()
   {
 %(destructor)s
   }
 
   /// Evaluate function at given point in cell
-  virtual void evaluate(double* values,
+  void evaluate(double* values,
                         const double* coordinates,
                         const ufc::cell& c) const
   {
@@ -44,10 +44,10 @@ public:
   %(classname)s(%(constructor_arguments)s);
 
   /// Destructor
-  virtual ~%(classname)s();
+  ~%(classname)s();
 
   /// Evaluate function at given point in cell
-  virtual void evaluate(double* values,
+  void evaluate(double* values,
                         const double* coordinates,
                         const ufc::cell& c) const;
 
