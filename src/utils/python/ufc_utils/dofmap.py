@@ -24,82 +24,82 @@ public:
   }
 
   /// Return a string identifying the dofmap
-  const char* signature() const
+  inline const char* signature() const
   {
 %(signature)s
   }
 
   /// Return true iff mesh entities of topological dimension d are needed
-  bool needs_mesh_entities(unsigned int d) const
+  inline bool needs_mesh_entities(unsigned int d) const
   {
 %(needs_mesh_entities)s
   }
 
   /// Initialize dofmap for mesh (return true iff init_cell() is needed)
-  bool init_mesh(const ufc::mesh& m)
+  inline bool init_mesh(const ufc::mesh& m)
   {
 %(init_mesh)s
   }
 
   /// Initialize dofmap for given cell
-  void init_cell(const ufc::mesh& m,
+  inline void init_cell(const ufc::mesh& m,
                          const ufc::cell& c)
   {
 %(init_cell)s
   }
 
   /// Finish initialization of dofmap for cells
-  void init_cell_finalize()
+  inline void init_cell_finalize()
   {
 %(init_cell_finalize)s
   }
 
   /// Return the topological dimension of the associated cell shape
-  unsigned int topological_dimension() const
+  inline unsigned int topological_dimension() const
   {
 %(topological_dimension)s
   }
 
   /// Return the geometric dimension of the associated cell shape
-  unsigned int geometric_dimension() const
+  inline unsigned int geometric_dimension() const
   {
 %(geometric_dimension)s
   }
 
   /// Return the dimension of the global finite element function space
-  unsigned int global_dimension() const
+  inline unsigned int global_dimension() const
   {
 %(global_dimension)s
   }
 
 #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the dimension of the local finite element function space for a cell
-  unsigned int local_dimension(const ufc::cell& c) const
+  inline unsigned int local_dimension(const ufc::cell& c) const
   {
 %(local_dimension)s
   }
 
   /// Return the maximum dimension of the local finite element function space
-  unsigned int max_local_dimension() const
+  inline unsigned int max_local_dimension() const
   {
 %(max_local_dimension)s
   }
 #else
   /// Return the dimension of the local finite element function space for a cell
-  unsigned int local_dimension() const
+  inline unsigned int local_dimension() const
   {
 %(local_dimension)s
   }
 #endif
 
   /// Return the number of dofs on each cell facet
-  unsigned int num_facet_dofs() const
+  inline unsigned int num_facet_dofs() const
   {
 %(num_facet_dofs)s
   }
 
   /// Return the number of dofs associated with each cell entity of dimension d
-  unsigned int num_entity_dofs(unsigned int d) const
+  inline unsigned int num_entity_dofs(unsigned int d) const
   {
 %(num_entity_dofs)s
   }
@@ -134,19 +134,19 @@ public:
   }
 
   /// Return the number of sub dofmaps (for a mixed element)
-  unsigned int num_sub_dofmaps() const
+  inline unsigned int num_sub_dofmaps() const
   {
 %(num_sub_dofmaps)s
   }
 
   /// Create a new dofmap for sub dofmap i (for a mixed element)
-  ufc::dofmap* create_sub_dofmap(unsigned int i) const
+  inline ufc::dofmap* create_sub_dofmap(unsigned int i) const
   {
 %(create_sub_dofmap)s
   }
 
   /// Create a new class instance
-  ufc::dofmap* create() const
+  inline ufc::dofmap* create() const
   {
 %(create)s
   }
@@ -168,47 +168,85 @@ public:
   /// Destructor
   ~%(classname)s();
 
-  /// Return a string identifying the dofmap
-  const char* signature() const;
+  inline const char* signature() const
+  {
+%(signature)s
+  }
 
   /// Return true iff mesh entities of topological dimension d are needed
-  bool needs_mesh_entities(unsigned int d) const;
+  inline bool needs_mesh_entities(unsigned int d) const
+  {
+%(needs_mesh_entities)s
+  }
 
   /// Initialize dofmap for mesh (return true iff init_cell() is needed)
-  bool init_mesh(const ufc::mesh& m);
+  inline bool init_mesh(const ufc::mesh& m)
+  {
+%(init_mesh)s
+  }
 
   /// Initialize dofmap for given cell
-  void init_cell(const ufc::mesh& m,
-                         const ufc::cell& c);
+  inline void init_cell(const ufc::mesh& m,
+                         const ufc::cell& c)
+  {
+%(init_cell)s
+  }
 
   /// Finish initialization of dofmap for cells
-  void init_cell_finalize();
+  inline void init_cell_finalize()
+  {
+%(init_cell_finalize)s
+  }
 
   /// Return the topological dimension of the associated cell shape
-  unsigned int topological_dimension() const;
+  inline unsigned int topological_dimension() const
+  {
+%(topological_dimension)s
+  }
 
   /// Return the geometric dimension of the associated cell shape
-  unsigned int geometric_dimension() const;
+  inline unsigned int geometric_dimension() const
+  {
+%(geometric_dimension)s
+  }
 
   /// Return the dimension of the global finite element function space
-  unsigned int global_dimension() const;
+  inline unsigned int global_dimension() const
+  {
+%(global_dimension)s
+  }
 
 #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the dimension of the local finite element function space for a cell
-  unsigned int local_dimension(const ufc::cell& c) const;
+  inline unsigned int local_dimension(const ufc::cell& c) const
+  {
+%(local_dimension)s
+  }
 
   /// Return the maximum dimension of the local finite element function space
-  unsigned int max_local_dimension() const;
+  inline unsigned int max_local_dimension() const
+  {
+%(max_local_dimension)s
+  }
 #else
   /// Return the dimension of the local finite element function space for a cell
-  unsigned int local_dimension() const;
+  inline unsigned int local_dimension() const
+  {
+%(local_dimension)s
+  }
 #endif
 
   /// Return the number of dofs on each cell facet
-  unsigned int num_facet_dofs() const;
+  inline unsigned int num_facet_dofs() const
+  {
+%(num_facet_dofs)s
+  }
 
   /// Return the number of dofs associated with each cell entity of dimension d
-  unsigned int num_entity_dofs(unsigned int d) const;
+  inline unsigned int num_entity_dofs(unsigned int d) const
+  {
+%(num_entity_dofs)s
+  }
 
   /// Tabulate the local-to-global mapping of dofs on a cell
   void tabulate_dofs(unsigned int* dofs,
@@ -228,21 +266,28 @@ public:
                                     const ufc::cell& c) const;
 
   /// Return the number of sub dofmaps (for a mixed element)
-  unsigned int num_sub_dofmaps() const;
+  inline unsigned int num_sub_dofmaps() const
+  {
+%(num_sub_dofmaps)s
+  }
 
   /// Create a new dofmap for sub dofmap i (for a mixed element)
-  ufc::dofmap* create_sub_dofmap(unsigned int i) const;
+  inline ufc::dofmap* create_sub_dofmap(unsigned int i) const
+  {
+%(create_sub_dofmap)s
+  }
 
   /// Create a new class instance
-  ufc::dofmap* create() const;
+  inline ufc::dofmap* create() const
+  {
+%(create)s
+  }
 
 };
 """
 
 dofmap_implementation = """\
 /// Constructor
-
-
 %(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::dofmap()%(initializer_list)s
 {
 %(constructor)s
@@ -252,87 +297,6 @@ dofmap_implementation = """\
 %(classname)s::~%(classname)s()
 {
 %(destructor)s
-}
-
-/// Return a string identifying the dofmap
-const char* %(classname)s::signature() const
-{
-%(signature)s
-}
-
-/// Return true iff mesh entities of topological dimension d are needed
-bool %(classname)s::needs_mesh_entities(unsigned int d) const
-{
-%(needs_mesh_entities)s
-}
-
-/// Initialize dofmap for mesh (return true iff init_cell() is needed)
-bool %(classname)s::init_mesh(const ufc::mesh& m)
-{
-%(init_mesh)s
-}
-
-/// Initialize dofmap for given cell
-void %(classname)s::init_cell(const ufc::mesh& m,
-                              const ufc::cell& c)
-{
-%(init_cell)s
-}
-
-/// Finish initialization of dofmap for cells
-void %(classname)s::init_cell_finalize()
-{
-%(init_cell_finalize)s
-}
-
-/// Return the topological dimension of the associated cell shape
-unsigned int %(classname)s::topological_dimension() const
-{
-%(topological_dimension)s
-}
-
-/// Return the geometric dimension of the associated cell shape
-unsigned int %(classname)s::geometric_dimension() const
-{
-%(geometric_dimension)s
-}
-
-/// Return the dimension of the global finite element function space
-unsigned int %(classname)s::global_dimension() const
-{
-%(global_dimension)s
-}
-
-#ifndef UFC_BACKWARD_COMPATIBILITY
-/// Return the dimension of the local finite element function space for a cell
-unsigned int %(classname)s::local_dimension(const ufc::cell& c) const
-{
-%(local_dimension)s
-}
-
-/// Return the maximum dimension of the local finite element function space
-unsigned int %(classname)s::max_local_dimension() const
-{
-%(max_local_dimension)s
-}
-#else
-/// Return the dimension of the local finite element function space for a cell
-unsigned int %(classname)s::local_dimension() const
-{
-%(local_dimension)s
-}
-#endif
-
-/// Return the number of dofs on each cell facet
-unsigned int %(classname)s::num_facet_dofs() const
-{
-%(num_facet_dofs)s
-}
-
-/// Return the number of dofs associated with each cell entity of dimension d
-unsigned int %(classname)s::num_entity_dofs(unsigned int d) const
-{
-%(num_entity_dofs)s
 }
 
 /// Tabulate the local-to-global mapping of dofs on a cell
@@ -362,24 +326,6 @@ void %(classname)s::tabulate_coordinates(double** coordinates,
                                          const ufc::cell& c) const
 {
 %(tabulate_coordinates)s
-}
-
-/// Return the number of sub dofmaps (for a mixed element)
-unsigned int %(classname)s::num_sub_dofmaps() const
-{
-%(num_sub_dofmaps)s
-}
-
-/// Create a new dofmap for sub dofmap i (for a mixed element)
-ufc::dofmap* %(classname)s::create_sub_dofmap(unsigned int i) const
-{
-%(create_sub_dofmap)s
-}
-
-/// Create a new class instance
-ufc::dofmap* %(classname)s::create() const
-{
-%(create)s
 }
 
 """
