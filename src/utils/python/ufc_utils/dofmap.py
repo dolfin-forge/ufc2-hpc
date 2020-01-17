@@ -105,9 +105,9 @@ public:
   }
 
   /// Tabulate the local-to-global mapping of dofs on a cell
-  void tabulate_dofs(unsigned int* dofs,
-                             const ufc::mesh& m,
-                             const ufc::cell& c) const
+  inline void tabulate_dofs(unsigned int* dofs,
+                            const ufc::mesh& m,
+                            const ufc::cell& c) const
   {
 %(tabulate_dofs)s
   }
@@ -249,9 +249,12 @@ public:
   }
 
   /// Tabulate the local-to-global mapping of dofs on a cell
-  void tabulate_dofs(unsigned int* dofs,
-                             const ufc::mesh& m,
-                             const ufc::cell& c) const;
+  inline void tabulate_dofs(unsigned int* dofs,
+                            const ufc::mesh& m,
+                            const ufc::cell& c) const
+  {
+%(tabulate_dofs)s
+  }
 
   /// Tabulate the local-to-local mapping from facet dofs to cell dofs
   void tabulate_facet_dofs(unsigned int* dofs,
@@ -297,14 +300,6 @@ dofmap_implementation = """\
 %(classname)s::~%(classname)s()
 {
 %(destructor)s
-}
-
-/// Tabulate the local-to-global mapping of dofs on a cell
-void %(classname)s::tabulate_dofs(unsigned int* dofs,
-                                  const ufc::mesh& m,
-                                  const ufc::cell& c) const
-{
-%(tabulate_dofs)s
 }
 
 /// Tabulate the local-to-local mapping from facet dofs to cell dofs
