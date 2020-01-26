@@ -11,7 +11,8 @@ class %(classname)s: public ufc::function
 public:
 
   /// Constructor
-  %(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::function()%(initializer_list)s
+  %(classname)s::%(classname)s(%(constructor_arguments)s)
+    : ufc::function()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -41,10 +42,17 @@ class %(classname)s: public ufc::function
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s::%(classname)s(%(constructor_arguments)s)
+    : ufc::function()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Evaluate function at given point in cell
   void evaluate(double* values,
@@ -55,18 +63,6 @@ public:
 """
 
 function_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::function()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Evaluate function at given point in cell
 void %(classname)s::evaluate(double* values,
                              const double* coordinates,

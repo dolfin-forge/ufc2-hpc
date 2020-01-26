@@ -11,7 +11,8 @@ class %(classname)s: public ufc::finite_element
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::finite_element()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::finite_element()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -151,7 +152,7 @@ public:
   }
 
   /// Return the number of sub elements (for a mixed element)
-  unsigned int num_sub_elements() const
+  inline unsigned int num_sub_elements() const
   {
 %(num_sub_elements)s
   }
@@ -163,7 +164,7 @@ public:
   }
 
   /// Create a new class instance
-  ufc::finite_element* create() const
+  inline ufc::finite_element* create() const
   {
 %(create)s
   }
@@ -179,10 +180,17 @@ class %(classname)s: public ufc::finite_element
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::finite_element()%(initializer_list)s
+  {
+  %(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+  %(destructor)s
+  }
 
   /// Return a string identifying the finite element
   inline const char* signature() const
@@ -283,31 +291,24 @@ public:
                              const ufc::cell& c) const;
 
   /// Return the number of sub elements (for a mixed element)
-  unsigned int num_sub_elements() const;
+  inline unsigned int num_sub_elements() const
+  {
+%(num_sub_elements)s
+  }
 
   /// Create a new finite element for sub element i (for a mixed element)
   ufc::finite_element* create_sub_element(unsigned int i) const;
 
   /// Create a new class instance
-  ufc::finite_element* create() const;
+  inline ufc::finite_element* create() const
+  {
+%(create)s
+  }
 
 };
 """
 
 finite_element_implementation= """\
-
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::finite_element()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Compute mapped coordinates for evaluate_basis()
 void %(classname)s::evaluate_basis_map_coordinates(double & X,
                                                    double & Y,
@@ -394,22 +395,10 @@ void %(classname)s::map_to_reference_cell(double* xhat,
 %(map_to_reference_cell)s
 }
 
-/// Return the number of sub elements (for a mixed element)
-unsigned int %(classname)s::num_sub_elements() const
-{
-%(num_sub_elements)s
-}
-
 /// Create a new finite element for sub element i (for a mixed element)
 ufc::finite_element* %(classname)s::create_sub_element(unsigned int i) const
 {
 %(create_sub_element)s
-}
-
-/// Create a new class instance
-ufc::finite_element* %(classname)s::create() const
-{
-%(create)s
 }
 
 """

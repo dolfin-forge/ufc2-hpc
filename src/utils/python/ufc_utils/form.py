@@ -24,7 +24,8 @@ class %(classname)s: public ufc::form
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::form()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::form()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -147,10 +148,17 @@ class %(classname)s: public ufc::form
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::form()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Return a string identifying the form
   inline const char* signature() const
@@ -238,18 +246,6 @@ public:
 """
 
 form_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::form()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Create a new finite element for argument function i
 ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
 {

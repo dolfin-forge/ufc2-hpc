@@ -12,7 +12,8 @@ class %(classname)s: public ufc::dofmap
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::dofmap()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::dofmap()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -163,10 +164,17 @@ class %(classname)s: public ufc::dofmap
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::dofmap()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   inline const char* signature() const
   {
@@ -290,18 +298,6 @@ public:
 """
 
 dofmap_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::dofmap()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Tabulate the local-to-local mapping from facet dofs to cell dofs
 void %(classname)s::tabulate_facet_dofs(unsigned int* dofs,
                                         unsigned int facet) const
