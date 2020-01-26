@@ -75,6 +75,15 @@ public:
 %(evaluate_basis_map_coordinates)s
   }
 
+  /// Compute mapped coordinates for evaluate_basis()
+  void evaluate_basis_from_coordinates(const double X,
+                                       const double Y,
+                                       const double Z,
+                                       double** values) const
+  {
+%(evaluate_basis_from_coordinates)s
+  }
+
   /// Evaluate basis function i at given point in cell
   void evaluate_basis(unsigned int i,
                       double* values,
@@ -241,6 +250,12 @@ public:
                                       const double* coordinates,
                                       const ufc::cell& c) const;
 
+  /// Compute mapped coordinates for evaluate_basis()
+  void evaluate_basis_from_coordinates(const double X,
+                                       const double Y,
+                                       const double Z,
+                                       double** values) const;
+
   /// Evaluate basis function i at given point in cell
   void evaluate_basis(unsigned int i,
                       double* values,
@@ -317,6 +332,15 @@ void %(classname)s::evaluate_basis_map_coordinates(double & X,
                                                    const ufc::cell& c) const
 {
 %(evaluate_basis_map_coordinates)s
+}
+
+/// Compute mapped coordinates for evaluate_basis()
+void %(classname)s::evaluate_basis_from_coordinates(const double X,
+                                                    const double Y,
+                                                    const double Z,
+                                                    double** values) const
+{
+%(evaluate_basis_from_coordinates)s
 }
 
 /// Evaluate basis function i at given point in cell
