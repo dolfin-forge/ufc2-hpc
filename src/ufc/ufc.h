@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 2.1.3.
+// This is UFC (Unified Form-assembly Code) v. 2.2.0.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -7,12 +7,10 @@
 #define __UFC_H
 
 #define UFC_VERSION_MAJOR 2
-#define UFC_VERSION_MINOR 1
-#define UFC_VERSION_MAINTENANCE 3
+#define UFC_VERSION_MINOR 2
+#define UFC_VERSION_MAINTENANCE 0
 
-#include <stdexcept>
-
-const char UFC_VERSION[] = "2.1.4";
+const char UFC_VERSION[] = "2.2.0";
 
 namespace ufc
 {
@@ -135,6 +133,19 @@ namespace ufc
 
     /// Return the dimension of the value space for axis i
     virtual unsigned int value_dimension(unsigned int i) const = 0;
+
+    /// Compute mapped coordinates for evaluate_basis_from_coordinates()
+    virtual void evaluate_basis_map_coordinates(double & X,
+                                                double & Y,
+                                                double & Z,
+                                                const double* coordinates,
+                                                const ufc::cell& c) const = 0;
+
+    /// Evaluate all basis functions at a given coordinate
+    virtual void evaluate_basis_from_coordinates(const double X,
+                                                 const double Y,
+                                                 const double Z,
+                                                 double** values) const = 0;
 
     /// Evaluate basis function i at given point in cell
     virtual void evaluate_basis(unsigned int i,
