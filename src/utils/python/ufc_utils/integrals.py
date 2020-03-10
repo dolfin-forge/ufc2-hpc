@@ -32,7 +32,7 @@ public:
   {
 %(tabulate_tensor)s
   }
- #ifndef UFC_BACKWARD_COMPATIBILITY
+
   /// Tabulate the tensor for the contribution from a local cell
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -44,7 +44,6 @@ public:
   {
 %(tabulate_tensor_quadrature)s
   }
-#endif
 };
 """
 
@@ -75,7 +74,6 @@ public:
                                const double * const * w,
                                const ufc::cell& c) const;
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Tabulate the tensor for the contribution from a local cell
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -84,7 +82,6 @@ public:
                                unsigned int num_quadrature_points,
                                const double * const * quadrature_points,
                                const double* quadrature_weights) const;
-#endif
 };
 """
 
@@ -97,7 +94,6 @@ void %(classname)s::tabulate_tensor(double* A,
 %(tabulate_tensor)s
 }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
 /// Tabulate the tensor for the contribution from a local cell
 /// using the specified reference cell quadrature points/weights
 void %(classname)s::tabulate_tensor(double* A,
@@ -109,7 +105,6 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor_quadrature)s
 }
-#endif
 """
 
 exterior_facet_integral_combined = """\
@@ -143,7 +138,6 @@ public:
 %(tabulate_tensor)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Tabulate the tensor for the contribution from a local exterior facet
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -155,7 +149,6 @@ public:
   {
 %(tabulate_tensor_quadrature)s
   }
-#endif
 };
 """
 
@@ -187,7 +180,6 @@ public:
                                const ufc::cell& c,
                                unsigned int facet) const;
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Tabulate the tensor for the contribution from a local exterior facet
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -196,7 +188,6 @@ public:
                                unsigned int num_quadrature_points,
                                const double * const * quadrature_points,
                                const double* quadrature_weights) const;
-#endif
 };
 """
 
@@ -210,7 +201,6 @@ void %(classname)s::tabulate_tensor(double* A,
 %(tabulate_tensor)s
 }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
 /// Tabulate the tensor for the contribution from a local exterior facet
 /// using the specified reference cell quadrature points/weights
 void %(classname)s::tabulate_tensor(double* A,
@@ -222,7 +212,6 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor_quadrature)s
 }
-#endif
 """
 
 interior_facet_integral_combined = """\
@@ -258,7 +247,6 @@ public:
 %(tabulate_tensor)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Tabulate the tensor for the contribution from a local interior facet
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -270,7 +258,6 @@ public:
   {
 %(tabulate_tensor_quadrature)s
   }
-#endif
 };
 """
 
@@ -304,7 +291,6 @@ public:
                                unsigned int facet0,
                                unsigned int facet1) const;
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
   /// Tabulate the tensor for the contribution from a local interior facet
   /// using the specified reference cell quadrature points/weights
   void tabulate_tensor(double* A,
@@ -313,7 +299,6 @@ public:
                                unsigned int num_quadrature_points,
                                const double * const * quadrature_points,
                                const double* quadrature_weights) const;
-#endif
 };
 """
 
@@ -329,7 +314,6 @@ void %(classname)s::tabulate_tensor(double* A,
 %(tabulate_tensor)s
 }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
 /// Tabulate the tensor for the contribution from a local interior facet
 /// using the specified reference cell quadrature points/weights
 void %(classname)s::tabulate_tensor(double* A,
@@ -341,5 +325,4 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor_quadrature)s
 }
-#endif
 """

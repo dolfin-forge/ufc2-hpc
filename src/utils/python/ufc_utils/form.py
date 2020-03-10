@@ -54,8 +54,6 @@ public:
 %(num_coefficients)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
-
   /// Return the number of cell domains
   inline unsigned int num_cell_domains() const
   {
@@ -73,27 +71,7 @@ public:
   {
 %(num_interior_facet_domains)s
   }
-#else
 
-  /// Return the number of cell domains
-  inline unsigned int num_cell_integrals() const
-  {
-%(num_cell_domains)s
-  }
-
-  /// Return the number of exterior facet domains
-  inline unsigned int num_exterior_facet_integrals() const
-  {
-%(num_exterior_facet_domains)s
-  }
-
-  /// Return the number of interior facet domains
-  inline unsigned int num_interior_facet_integrals() const
-  {
-%(num_interior_facet_domains)s
-  }
-
-#endif
   /// Create a new finite element for argument function i
   ufc::finite_element* create_finite_element(unsigned int i) const
   {
@@ -178,8 +156,6 @@ public:
 %(num_coefficients)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY
-
   /// Return the number of cell domains
   inline unsigned int num_cell_domains() const
   {
@@ -197,27 +173,7 @@ public:
   {
 %(num_interior_facet_domains)s
   }
-#else
 
-  /// Return the number of cell domains
-  inline unsigned int num_cell_integrals() const
-  {
-%(num_cell_domains)s
-  }
-
-  /// Return the number of exterior facet domains
-  inline unsigned int num_exterior_facet_integrals() const
-  {
-%(num_exterior_facet_domains)s
-  }
-
-  /// Return the number of interior facet domains
-  inline unsigned int num_interior_facet_integrals() const
-  {
-%(num_interior_facet_domains)s
-  }
-
-#endif
   /// Create a new finite element for argument function i
   ufc::finite_element* create_finite_element(unsigned int i) const;
 

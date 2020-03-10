@@ -73,7 +73,6 @@ public:
 %(global_dimension)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the dimension of the local finite element function space for a cell
   inline unsigned int local_dimension(const ufc::cell& c) const
   {
@@ -85,13 +84,6 @@ public:
   {
 %(max_local_dimension)s
   }
-#else
-  /// Return the dimension of the local finite element function space for a cell
-  inline unsigned int local_dimension() const
-  {
-%(local_dimension)s
-  }
-#endif
 
   /// Return the number of dofs on each cell facet
   inline unsigned int num_facet_dofs() const
@@ -224,7 +216,6 @@ public:
 %(global_dimension)s
   }
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
   /// Return the dimension of the local finite element function space for a cell
   inline unsigned int local_dimension(const ufc::cell& c) const
   {
@@ -236,13 +227,6 @@ public:
   {
 %(max_local_dimension)s
   }
-#else
-  /// Return the dimension of the local finite element function space for a cell
-  inline unsigned int local_dimension() const
-  {
-%(local_dimension)s
-  }
-#endif
 
   /// Return the number of dofs on each cell facet
   inline unsigned int num_facet_dofs() const
