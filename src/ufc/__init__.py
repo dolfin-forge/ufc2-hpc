@@ -5,5 +5,4 @@ __license__  = "Released to the public domain"
 
 # Import Python versions of the abstract classes in the UFC interface
 from ufc import (cell, function, form, finite_element, dofmap, cell_integral,
-                 exterior_facet_integral, interior_facet_integral,
-                 __version__, __swigversion__)
+                 exterior_facet_integral, interior_facet_integral, __version__)
