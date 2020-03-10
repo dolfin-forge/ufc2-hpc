@@ -11,7 +11,6 @@ set(UFC_VERSION_MAJOR "2")
 set(UFC_VERSION_MINOR "2")
 set(UFC_VERSION_MICRO "0")
 set(UFC_VERSION_STRING "${UFC_VERSION_MAJOR}.${UFC_VERSION_MINOR}.${UFC_VERSION_MICRO}")
-set(SWIG_VERSION 1.3)
 
 
 # Set verbose output while testing CMake
@@ -26,7 +25,6 @@ set(CMAKE_MODULE_PATH "${UFC_CMAKE_DIR}/modules")
 # Options
 
 option(UFC_ENABLE_PYTHON "Enable Python extensions." TRUE)
-option(UFC_ENABLE_SWIG   "Enable SWIG bindings."     FALSE)
 
 #------------------------------------------------------------------------------
 # Run tests to find required packages
@@ -42,19 +40,6 @@ find_package(PythonInterp QUIET)
 # Find Python library corresponding to Python interpreter
 find_package(PythonLibs ${PYTHON_VERSION_STRING} EXACT QUIET)
 message(STATUS ${PYTHON_INCLUDE_PATH})
-
-if(UFC_ENABLE_SWIG)
-
-# Find SWIG
-find_package(SWIG QUIET)
-include(UseSWIG)
-
-# Look for Boost (shared_ptr support for Python wrappers)
-set(Boost_ADDITIONAL_VERSIONS 1.43 1.43.0)
-set(BOOST_ROOT $ENV{BOOST_DIR})
-find_package(Boost 1.36 QUIET)
-
-endif(UFC_ENABLE_SWIG)
 
 #------------------------------------------------------------------------------
 # Get installation path for Python modules
@@ -109,82 +94,6 @@ set(UFC_CMAKE_CONFIG_DIR "share/ufc" CACHE PATH "CMake configuration file direct
 
 set(UFC_H src/ufc/ufc.h)
 install(FILES ${UFC_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
-
-#------------------------------------------------------------------------------
-# Build SWIG extension and install
-
-if (UFC_ENABLE_PYTHON AND UFC_ENABLE_SWIG AND SWIG_FOUND AND Boost_FOUND)
-#===DEADZONE===================================================================
-
-# Check SWIG version
-if (${SWIG_VERSION} LESS ${SWIG_VERSION})
-    message(ERROR " UFC requires SWIG version ${SWIG_VERSION} or greater. You have version ${SWIG_VERSION}. Set UFC_ENABLE_PYTHON to False or install correct SWIG version.")
-  endif()
-
-# Default to release build (can be overridden by user)
-if (NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE "Release" CACHE STRING
-    "Choose the type of build, options are: Debug Release RelWithDebInfo MinSizeRel." FORCE)
-endif()
-
-# Make build directory for SWIG-generated C++ file
-FILE(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/src/ufc")
-
-# In CMake 2.6 PYTHON_INCLUDE_DIRS was named PYTHON_INCLUDE_PATH
-if (NOT DEFINED PYTHON_INCLUDE_DIRS)
-  set(PYTHON_INCLUDE_DIRS ${PYTHON_INCLUDE_PATH})
-endif()
-
-# Include directories
-include_directories(${UFC_SOURCE_DIR}/src/ufc ${Boost_INCLUDE_DIRS} ${PYTHON_INCLUDE_DIRS})
-
-# Set module name
-set(SWIG_MODULE_NAME ufc)
-
-# SWIG flags
-set(CMAKE_SWIG_FLAGS
-  -module ${SWIG_MODULE_NAME}
-  -shadow
-  -modern
-  -modernargs
-  -fastdispatch
-  -fvirtual
-  -nosafecstrings
-  -noproxydel
-  -fastproxy
-  -fastinit
-  -fastunpack
-  -fastquery
-  -nobuildnone
-  )
-
-# SWIG sources
-set(SWIG_SOURCES src/ufc/ufc.i)
-set(SWIG_MODULE_${SWIG_MODULE_NAME}_EXTRA_DEPS ${UFC_H})
-set_source_files_properties(${SWIG_SOURCES} PROPERTIES CPLUSPLUS ON)
-swig_add_module(${SWIG_MODULE_NAME} python ${SWIG_SOURCES})
-
-# Is this required?
-swig_link_libraries(ufc ${PYTHON_LIBRARIES})
-get_target_property(SWIG_MODULE_LOCATION ${SWIG_MODULE_ufc_REAL_NAME} LOCATION)
-message("SWIG_MODULE_LOCATION ${SWIG_MODULE_LOCATION}")
-
-# Install the swig file
-install(FILES src/ufc/ufc.i
-  DESTINATION ${UFC_INCLUDE_DIR}/swig
-  COMPONENT Development
-  )
-
-# Install _ufc.so and ufc.py
-install(FILES
-  ${SWIG_MODULE_LOCATION}
-  ${CMAKE_CURRENT_BINARY_DIR}/ufc.py src/ufc/__init__.py
-  DESTINATION ${UFC_INSTALL_PYTHON_EXT_DIR}/ufc
-  COMPONENT Development
-  )
-
-#===DEADZONE===================================================================
-endif()
 
 #------------------------------------------------------------------------------
 # Install Python utils (ufc_utils)
