@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.3.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.2.0.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -24,7 +24,8 @@ class %(classname)s: public ufc::form
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::form()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::form()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -36,63 +37,41 @@ public:
   }
 
   /// Return a string identifying the form
-  const char* signature() const
+  inline const char* signature() const
   {
 %(signature)s
   }
 
   /// Return the rank of the global tensor (r)
-  unsigned int rank() const
+  inline unsigned int rank() const
   {
 %(rank)s
   }
 
   /// Return the number of coefficients (n)
-  unsigned int num_coefficients() const
+  inline unsigned int num_coefficients() const
   {
 %(num_coefficients)s
   }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-
   /// Return the number of cell domains
-  unsigned int num_cell_domains() const
+  inline unsigned int num_cell_integrals() const
   {
 %(num_cell_domains)s
   }
 
   /// Return the number of exterior facet domains
-  unsigned int num_exterior_facet_domains() const
+  inline unsigned int num_exterior_facet_integrals() const
   {
 %(num_exterior_facet_domains)s
   }
 
   /// Return the number of interior facet domains
-  unsigned int num_interior_facet_domains() const
-  {
-%(num_interior_facet_domains)s
-  }
-#else
-
-  /// Return the number of cell domains
-  unsigned int num_cell_integrals() const
-  {
-%(num_cell_domains)s
-  }
-
-  /// Return the number of exterior facet domains
-  unsigned int num_exterior_facet_integrals() const
-  {
-%(num_exterior_facet_domains)s
-  }
-
-  /// Return the number of interior facet domains
-  unsigned int num_interior_facet_integrals() const
+  inline unsigned int num_interior_facet_integrals() const
   {
 %(num_interior_facet_domains)s
   }
 
-#endif
   /// Create a new finite element for argument function i
   ufc::finite_element* create_finite_element(unsigned int i) const
   {
@@ -106,19 +85,19 @@ public:
   }
 
   /// Create a new cell integral on sub domain i
-  ufc::cell_integral* create_cell_integral(unsigned int i) const
+  inline ufc::cell_integral* create_cell_integral(unsigned int i) const
   {
 %(create_cell_integral)s
   }
 
   /// Create a new exterior facet integral on sub domain i
-  ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const
+  inline ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const
   {
 %(create_exterior_facet_integral)s
   }
 
   /// Create a new interior facet integral on sub domain i
-  ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const
+  inline ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const
   {
 %(create_interior_facet_integral)s
   }
@@ -147,40 +126,54 @@ class %(classname)s: public ufc::form
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::form()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Return a string identifying the form
-  const char* signature() const;
+  inline const char* signature() const
+  {
+%(signature)s
+  }
 
   /// Return the rank of the global tensor (r)
-  unsigned int rank() const;
+  inline unsigned int rank() const
+  {
+%(rank)s
+  }
 
   /// Return the number of coefficients (n)
-  unsigned int num_coefficients() const;
+  inline unsigned int num_coefficients() const
+  {
+%(num_coefficients)s
+  }
 
- #ifndef UFC_BACKWARD_COMPATIBILITY 
   /// Return the number of cell domains
-  unsigned int num_cell_domains() const;
+  inline unsigned int num_cell_integrals() const
+  {
+%(num_cell_domains)s
+  }
 
   /// Return the number of exterior facet domains
-  unsigned int num_exterior_facet_domains() const;
+  inline unsigned int num_exterior_facet_integrals() const
+  {
+%(num_exterior_facet_domains)s
+  }
 
   /// Return the number of interior facet domains
-  unsigned int num_interior_facet_domains() const;
-#else
-  /// Return the number of cell domains
-  unsigned int num_cell_integrals() const;
+  inline unsigned int num_interior_facet_integrals() const
+  {
+%(num_interior_facet_domains)s
+  }
 
-  /// Return the number of exterior facet domains
-  unsigned int num_exterior_facet_integrals() const;
-
-  /// Return the number of interior facet domains
-  unsigned int num_interior_facet_integrals() const;
-
-#endif
   /// Create a new finite element for argument function i
   ufc::finite_element* create_finite_element(unsigned int i) const;
 
@@ -188,86 +181,27 @@ public:
   ufc::dofmap* create_dofmap(unsigned int i) const;
 
   /// Create a new cell integral on sub domain i
-  ufc::cell_integral* create_cell_integral(unsigned int i) const;
+  inline ufc::cell_integral* create_cell_integral(unsigned int i) const
+  {
+%(create_cell_integral)s
+  }
 
   /// Create a new exterior facet integral on sub domain i
-  ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const;
+  inline ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const
+  {
+%(create_exterior_facet_integral)s
+  }
 
   /// Create a new interior facet integral on sub domain i
-  ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const;
+  inline ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const
+  {
+%(create_interior_facet_integral)s
+  }
 
 };
 """
 
 form_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::form()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
-/// Return a string identifying the form
-const char* %(classname)s::signature() const
-{
-%(signature)s
-}
-
-/// Return the rank of the global tensor (r)
-unsigned int %(classname)s::rank() const
-{
-%(rank)s
-}
-
-/// Return the number of coefficients (n)
-unsigned int %(classname)s::num_coefficients() const
-{
-%(num_coefficients)s
-}
-
-#ifndef UFC_BACKWARD_COMPATIBILITY 
-/// Return the number of cell domains
-unsigned int %(classname)s::num_cell_domains() const
-{
-%(num_cell_domains)s
-}
-
-/// Return the number of exterior facet domains
-unsigned int %(classname)s::num_exterior_facet_domains() const
-{
-%(num_exterior_facet_domains)s
-}
-
-/// Return the number of interior facet domains
-unsigned int %(classname)s::num_interior_facet_domains() const
-{
-%(num_interior_facet_domains)s
-}
-#else
-/// Return the number of cell domains
-unsigned int %(classname)s::num_cell_integrals() const
-{
-%(num_cell_domains)s
-}
-
-/// Return the number of exterior facet domains
-unsigned int %(classname)s::num_exterior_facet_integrals() const
-{
-%(num_exterior_facet_domains)s
-}
-
-/// Return the number of interior facet domains
-unsigned int %(classname)s::num_interior_facet_integrals() const
-{
-%(num_interior_facet_domains)s
-}
-#endif
-
 /// Create a new finite element for argument function i
 ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
 {
@@ -280,21 +214,4 @@ ufc::dofmap* %(classname)s::create_dofmap(unsigned int i) const
 %(create_dofmap)s
 }
 
-/// Create a new cell integral on sub domain i
-ufc::cell_integral* %(classname)s::create_cell_integral(unsigned int i) const
-{
-%(create_cell_integral)s
-}
-
-/// Create a new exterior facet integral on sub domain i
-ufc::exterior_facet_integral* %(classname)s::create_exterior_facet_integral(unsigned int i) const
-{
-%(create_exterior_facet_integral)s
-}
-
-/// Create a new interior facet integral on sub domain i
-ufc::interior_facet_integral* %(classname)s::create_interior_facet_integral(unsigned int i) const
-{
-%(create_interior_facet_integral)s
-}
 """

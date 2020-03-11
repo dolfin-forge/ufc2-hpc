@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.1.3.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.2.0.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013
@@ -13,7 +13,8 @@ class %(classname)s: public ufc::cell_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::cell_integral()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::cell_integral()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -31,19 +32,6 @@ public:
   {
 %(tabulate_tensor)s
   }
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local cell
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const
-  {
-%(tabulate_tensor_quadrature)s
-  }
-#endif
 };
 """
 
@@ -57,42 +45,26 @@ class %(classname)s: public ufc::cell_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::cell_integral()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Tabulate the tensor for the contribution from a local cell
   void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c) const;
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local cell
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const;
-#endif
 };
 """
 
 cell_integral_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::cell_integral()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Tabulate the tensor for the contribution from a local cell
 void %(classname)s::tabulate_tensor(double* A,
                                     const double * const * w,
@@ -100,20 +72,6 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor)s
 }
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-/// Tabulate the tensor for the contribution from a local cell
-/// using the specified reference cell quadrature points/weights
-void %(classname)s::tabulate_tensor(double* A,
-                     const double * const * w,
-                     const ufc::cell& c,
-                     unsigned int num_quadrature_points,
-                     const double * const * quadrature_points,
-                     const double* quadrature_weights) const
-{
-%(tabulate_tensor_quadrature)s
-}
-#endif
 """
 
 exterior_facet_integral_combined = """\
@@ -126,7 +84,8 @@ class %(classname)s: public ufc::exterior_facet_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::exterior_facet_integral()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::exterior_facet_integral()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -145,20 +104,6 @@ public:
   {
 %(tabulate_tensor)s
   }
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local exterior facet
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const
-  {
-%(tabulate_tensor_quadrature)s
-  }
-#endif
 };
 """
 
@@ -172,43 +117,27 @@ class %(classname)s: public ufc::exterior_facet_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::exterior_facet_integral()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Tabulate the tensor for the contribution from a local exterior facet
   void tabulate_tensor(double* A,
                                const double * const * w,
                                const ufc::cell& c,
                                unsigned int facet) const;
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local exterior facet
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const;
-#endif
 };
 """
 
 exterior_facet_integral_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::exterior_facet_integral()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Tabulate the tensor for the contribution from a local exterior facet
 void %(classname)s::tabulate_tensor(double* A,
                                     const double * const * w,
@@ -217,20 +146,6 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor)s
 }
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-/// Tabulate the tensor for the contribution from a local exterior facet
-/// using the specified reference cell quadrature points/weights
-void %(classname)s::tabulate_tensor(double* A,
-                     const double * const * w,
-                     const ufc::cell& c,
-                     unsigned int num_quadrature_points,
-                     const double * const * quadrature_points,
-                     const double* quadrature_weights) const
-{
-%(tabulate_tensor_quadrature)s
-}
-#endif
 """
 
 interior_facet_integral_combined = """\
@@ -243,7 +158,8 @@ class %(classname)s: public ufc::interior_facet_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s) : ufc::interior_facet_integral()%(initializer_list)s
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::interior_facet_integral()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -264,20 +180,6 @@ public:
   {
 %(tabulate_tensor)s
   }
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local interior facet
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const
-  {
-%(tabulate_tensor_quadrature)s
-  }
-#endif
 };
 """
 
@@ -291,10 +193,17 @@ class %(classname)s: public ufc::interior_facet_integral
 public:
 
   /// Constructor
-  %(classname)s(%(constructor_arguments)s);
+  %(classname)s(%(constructor_arguments)s)
+    : ufc::interior_facet_integral()%(initializer_list)s
+  {
+%(constructor)s
+  }
 
   /// Destructor
-  ~%(classname)s();
+  ~%(classname)s()
+  {
+%(destructor)s
+  }
 
   /// Tabulate the tensor for the contribution from a local interior facet
   void tabulate_tensor(double* A,
@@ -303,33 +212,10 @@ public:
                                const ufc::cell& c1,
                                unsigned int facet0,
                                unsigned int facet1) const;
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-  /// Tabulate the tensor for the contribution from a local interior facet
-  /// using the specified reference cell quadrature points/weights
-  void tabulate_tensor(double* A,
-                               const double * const * w,
-                               const ufc::cell& c,
-                               unsigned int num_quadrature_points,
-                               const double * const * quadrature_points,
-                               const double* quadrature_weights) const;
-#endif
 };
 """
 
 interior_facet_integral_implementation = """\
-/// Constructor
-%(classname)s::%(classname)s(%(constructor_arguments)s) : ufc::interior_facet_integral()%(initializer_list)s
-{
-%(constructor)s
-}
-
-/// Destructor
-%(classname)s::~%(classname)s()
-{
-%(destructor)s
-}
-
 /// Tabulate the tensor for the contribution from a local interior facet
 void %(classname)s::tabulate_tensor(double* A,
                                     const double * const * w,
@@ -340,18 +226,4 @@ void %(classname)s::tabulate_tensor(double* A,
 {
 %(tabulate_tensor)s
 }
-
- #ifndef UFC_BACKWARD_COMPATIBILITY 
-/// Tabulate the tensor for the contribution from a local interior facet
-/// using the specified reference cell quadrature points/weights
-void %(classname)s::tabulate_tensor(double* A,
-                     const double * const * w,
-                     const ufc::cell& c,
-                     unsigned int num_quadrature_points,
-                     const double * const * quadrature_points,
-                     const double* quadrature_weights) const
-{
-%(tabulate_tensor_quadrature)s
-}
-#endif
 """

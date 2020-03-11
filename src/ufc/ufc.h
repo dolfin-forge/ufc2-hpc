@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 2.1.3.
+// This is UFC (Unified Form-assembly Code) v. 2.2.0.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -7,12 +7,10 @@
 #define __UFC_H
 
 #define UFC_VERSION_MAJOR 2
-#define UFC_VERSION_MINOR 1
-#define UFC_VERSION_MAINTENANCE 3
+#define UFC_VERSION_MINOR 2
+#define UFC_VERSION_MAINTENANCE 0
 
-#include <stdexcept>
-
-const char UFC_VERSION[] = "2.1.4";
+const char UFC_VERSION[] = "2.2.0";
 
 namespace ufc
 {
@@ -136,6 +134,19 @@ namespace ufc
     /// Return the dimension of the value space for axis i
     virtual unsigned int value_dimension(unsigned int i) const = 0;
 
+    /// Compute mapped coordinates for evaluate_basis_from_coordinates()
+    virtual void evaluate_basis_map_coordinates(double & X,
+                                                double & Y,
+                                                double & Z,
+                                                const double* coordinates,
+                                                const ufc::cell& c) const = 0;
+
+    /// Evaluate all basis functions at a given coordinate
+    virtual void evaluate_basis_from_coordinates(const double X,
+                                                 const double Y,
+                                                 const double Z,
+                                                 double** values) const = 0;
+
     /// Evaluate basis function i at given point in cell
     virtual void evaluate_basis(unsigned int i,
                                 double* values,
@@ -234,15 +245,7 @@ namespace ufc
     /// Return the dimension of the global finite element function space
     virtual unsigned int global_dimension() const = 0;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
-    /// Return the dimension of the local finite element function space for a cell
-    virtual unsigned int local_dimension(const cell& c) const = 0;
-
-    /// Return the maximum dimension of the local finite element function space
-    virtual unsigned int max_local_dimension() const = 0;
-#else
     virtual unsigned int local_dimension() const = 0;
-#endif
 
     /// Return the number of dofs on each cell facet
     virtual unsigned int num_facet_dofs() const = 0;
@@ -297,17 +300,6 @@ namespace ufc
     virtual void tabulate_tensor(double* A,
                                  const double * const * w,
                                  const cell& c) const = 0;
-
-#ifndef UFC_BACKWARD_COMPATIBILITY
-    /// Tabulate the tensor for the contribution from a local cell
-    /// using the specified reference cell quadrature points/weights
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c,
-                                 unsigned int num_quadrature_points,
-                                 const double * const * quadrature_points,
-                                 const double* quadrature_weights) const = 0;
-#endif
   };
 
   /// This class defines the interface for the tabulation of the
@@ -329,17 +321,6 @@ namespace ufc
                                  const double * const * w,
                                  const cell& c,
                                  unsigned int facet) const = 0;
-
-#ifndef UFC_BACKWARD_COMPATIBILITY
-    /// Tabulate the tensor for the contribution from a local exterior facet
-    /// using the specified reference cell quadrature points/weights
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c,
-                                 unsigned int num_quadrature_points,
-                                 const double * const * quadrature_points,
-                                 const double* quadrature_weights) const = 0;
-#endif
   };
 
   /// This class defines the interface for the tabulation of the
@@ -363,17 +344,6 @@ namespace ufc
                                  const cell& c1,
                                  unsigned int facet0,
                                  unsigned int facet1) const = 0;
-
-#ifndef UFC_BACKWARD_COMPATIBILITY
-    /// Tabulate the tensor for the contribution from a local interior facet
-    /// using the specified reference cell quadrature points/weights
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c,
-                                 unsigned int num_quadrature_points,
-                                 const double * const * quadrature_points,
-                                 const double* quadrature_weights) const = 0;
-#endif
   };
 
   /// This class defines the interface for the assembly of the global
@@ -410,16 +380,6 @@ namespace ufc
     /// Return the number of coefficients (n)
     virtual unsigned int num_coefficients() const = 0;
 
-#ifndef UFC_BACKWARD_COMPATIBILITY
-    /// Return the number of cell domains
-    virtual unsigned int num_cell_domains() const = 0;
-
-    /// Return the number of exterior facet domains
-    virtual unsigned int num_exterior_facet_domains() const = 0;
-
-    /// Return the number of interior facet domains
-    virtual unsigned int num_interior_facet_domains() const = 0;
-#else
     /// Return the number of cell integrals
     virtual unsigned int num_cell_integrals() const = 0;
 
@@ -428,7 +388,6 @@ namespace ufc
 
     /// Return the number of interior facet integrals
     virtual unsigned int num_interior_facet_integrals() const = 0;
-#endif
 
     /// Create a new finite element for argument function i
     virtual finite_element* create_finite_element(unsigned int i) const = 0;

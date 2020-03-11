@@ -1,3 +1,10 @@
+2.2.0 [2020-03-10]
+ - UFC now uses python3
+ - removed swig and instant dependency
+ - moved small functions to the headers
+ - add evaluate_basis_map_coordinates and evaluate_basis_from_coordinates
+   functions to ufc.h
+ - cleaned up UFC_BACKWARD_COMPATIBILITY
 2.1.1 [2013-03-24]
  - Make installation sub-directories configurable
  - Build system fix for detecting Python
