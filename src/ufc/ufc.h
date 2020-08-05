@@ -6,407 +6,464 @@
 #ifndef __UFC_H
 #define __UFC_H
 
-#define UFC_VERSION_MAJOR 2
-#define UFC_VERSION_MINOR 2
+#define UFC_VERSION_MAJOR 3
+#define UFC_VERSION_MINOR 0
 #define UFC_VERSION_MAINTENANCE 0
 
-const char UFC_VERSION[] = "2.2.0";
+const char UFC_VERSION[] = "3.0.0";
 
 namespace ufc
 {
 
-  /// Valid cell shapes
-  enum shape {interval, triangle, quadrilateral, tetrahedron, hexahedron};
+/// Valid cell shapes
+enum shape
+{
+  interval,
+  triangle,
+  quadrilateral,
+  tetrahedron,
+  hexahedron
+};
 
-  /// This class defines the data structure for a finite element mesh.
+/// This class defines the data structure for a finite element mesh.
 
-  class mesh
+class mesh
+{
+public:
+  /// Constructor
+  mesh()
+    : topological_dimension( 0 )
+    , geometric_dimension( 0 )
+    , num_entities( 0 )
   {
-  public:
+  }
 
-    /// Constructor
-    mesh(): topological_dimension(0), geometric_dimension(0), num_entities(0) {}
-
-    /// Destructor
-    virtual ~mesh() {}
-
-    /// Topological dimension of the mesh
-    unsigned int topological_dimension;
-
-    /// Geometric dimension of the mesh
-    unsigned int geometric_dimension;
-
-    /// Array of the global number of entities of each topological dimension
-    unsigned int* num_entities;
-
-  };
-
-  /// This class defines the data structure for a cell in a mesh.
-
-  class cell
+  /// Destructor
+  virtual ~mesh()
   {
-  public:
+  }
 
-    /// Constructor
-    cell(): cell_shape(interval),
-            topological_dimension(0), geometric_dimension(0),
-            entity_indices(0), coordinates(0), index(0), local_facet(-1),
-            mesh_identifier(-1) {}
+  /// Topological dimension of the mesh
+  unsigned int topological_dimension;
 
-    /// Destructor
-    virtual ~cell() {}
+  /// Geometric dimension of the mesh
+  unsigned int geometric_dimension;
 
-    /// Shape of the cell
-    shape cell_shape;
+  /// Array of the global number of entities of each topological dimension
+  unsigned int * num_entities;
+};
 
-    /// Topological dimension of the mesh
-    unsigned int topological_dimension;
+/// This class defines the data structure for a cell in a mesh.
 
-    /// Geometric dimension of the mesh
-    unsigned int geometric_dimension;
-
-    /// Array of global indices for the mesh entities of the cell
-    unsigned int** entity_indices;
-
-    /// Array of coordinates for the vertices of the cell
-    double** coordinates;
-
-    /// Cell index (short-cut for entity_indices[topological_dimension][0])
-    unsigned int index;
-
-    /// Local facet index
-    int local_facet;
-
-    /// Unique mesh identifier
-    int mesh_identifier;
-
-  };
-
-  /// This class defines the interface for a general tensor-valued function.
-
-  class function
+class cell
+{
+public:
+  /// Constructor
+  cell()
+    : cell_shape( interval )
+    , topological_dimension( 0 )
+    , geometric_dimension( 0 )
+    , entity_indices( 0 )
+    , coordinates( 0 )
+    , index( 0 )
+    , local_facet( -1 )
+    , mesh_identifier( -1 )
   {
-  public:
+  }
 
-    /// Constructor
-    function() {}
-
-    /// Destructor
-    virtual ~function() {}
-
-    /// Evaluate function at given point in cell
-    virtual void evaluate(double* values,
-                          const double* coordinates,
-                          const cell& c) const = 0;
-
-  };
-
-  /// This class defines the interface for a finite element.
-
-  class finite_element
+  /// Destructor
+  virtual ~cell()
   {
-  public:
+  }
 
-    /// Constructor
-    finite_element() {}
+  /// Shape of the cell
+  shape cell_shape;
 
-    /// Destructor
-    virtual ~finite_element() {}
+  /// Topological dimension of the mesh
+  unsigned int topological_dimension;
 
-    /// Return a string identifying the finite element
-    virtual const char* signature() const = 0;
+  /// Geometric dimension of the mesh
+  unsigned int geometric_dimension;
 
-    /// Return the cell shape
-    virtual shape cell_shape() const = 0;
+  /// Array of global indices for the mesh entities of the cell
+  unsigned int ** entity_indices;
 
-    /// Return the topological dimension of the cell shape
-    virtual unsigned int topological_dimension() const = 0;
+  /// Array of coordinates for the vertices of the cell
+  double ** coordinates;
 
-    /// Return the geometric dimension of the cell shape
-    virtual unsigned int geometric_dimension() const = 0;
+  /// Cell index (short-cut for entity_indices[topological_dimension][0])
+  unsigned int index;
 
-    /// Return the dimension of the finite element function space
-    virtual unsigned int space_dimension() const = 0;
+  /// Local facet index
+  int local_facet;
 
-    /// Return the rank of the value space
-    virtual unsigned int value_rank() const = 0;
+  /// Unique mesh identifier
+  int mesh_identifier;
+};
 
-    /// Return the dimension of the value space for axis i
-    virtual unsigned int value_dimension(unsigned int i) const = 0;
+/// This class defines the interface for a general tensor-valued function.
 
-    /// Compute mapped coordinates for evaluate_basis_from_coordinates()
-    virtual void evaluate_basis_map_coordinates(double & X,
-                                                double & Y,
-                                                double & Z,
-                                                const double* coordinates,
-                                                const ufc::cell& c) const = 0;
-
-    /// Evaluate all basis functions at a given coordinate
-    virtual void evaluate_basis_from_coordinates(const double X,
-                                                 const double Y,
-                                                 const double Z,
-                                                 double** values) const = 0;
-
-    /// Evaluate basis function i at given point in cell
-    virtual void evaluate_basis(unsigned int i,
-                                double* values,
-                                const double* coordinates,
-                                const cell& c) const = 0;
-
-    /// Evaluate all basis functions at given point in cell
-    virtual void evaluate_basis_all(double* values,
-                                    const double* coordinates,
-                                    const cell& c) const = 0;
-
-    /// Evaluate order n derivatives of basis function i at given point in cell
-    virtual void evaluate_basis_derivatives(unsigned int i,
-                                            unsigned int n,
-                                            double* values,
-                                            const double* coordinates,
-                                            const cell& c) const = 0;
-
-    /// Evaluate order n derivatives of all basis functions at given point in cell
-    virtual void evaluate_basis_derivatives_all(unsigned int n,
-                                                double* values,
-                                                const double* coordinates,
-                                                const cell& c) const = 0;
-
-    /// Evaluate linear functional for dof i on the function f
-    virtual double evaluate_dof(unsigned int i,
-                                const function& f,
-                                const cell& c) const = 0;
-
-    /// Evaluate linear functionals for all dofs on the function f
-    virtual void evaluate_dofs(double* values,
-                               const function& f,
-                               const cell& c) const = 0;
-
-    /// Interpolate vertex values from dof values
-    virtual void interpolate_vertex_values(double* vertex_values,
-                                           const double* dof_values,
-                                           const cell& c) const = 0;
-
-    /// Map coordinate xhat from reference cell to coordinate x in cell
-    virtual void map_from_reference_cell(double* x,
-                                         const double* xhat,
-                                         const cell& c) const = 0;
-
-    /// Map from coordinate x in cell to coordinate xhat in reference cell
-    virtual void map_to_reference_cell(double* xhat,
-                                       const double* x,
-                                       const cell& c) const = 0;
-
-    /// Return the number of sub elements (for a mixed element)
-    virtual unsigned int num_sub_elements() const = 0;
-
-    /// Create a new finite element for sub element i (for a mixed element)
-    virtual finite_element* create_sub_element(unsigned int i) const = 0;
-
-    /// Create a new class instance
-    virtual finite_element* create() const = 0;
-
-  };
-
-  /// This class defines the interface for a local-to-global mapping of
-  /// degrees of freedom (dofs).
-
-  class dofmap
+class function
+{
+public:
+  /// Constructor
+  function()
   {
-  public:
+  }
 
-    /// Constructor
-    dofmap() {}
-
-    /// Destructor
-    virtual ~dofmap() {}
-
-    /// Return a string identifying the dofmap
-    virtual const char* signature() const = 0;
-
-    /// Return true iff mesh entities of topological dimension d are needed
-    virtual bool needs_mesh_entities(unsigned int d) const = 0;
-
-    /// Initialize dofmap for mesh (return true iff init_cell() is needed)
-    virtual bool init_mesh(const mesh& mesh) = 0;
-
-    /// Initialize dofmap for given cell
-    virtual void init_cell(const mesh& m,
-                           const cell& c) = 0;
-
-    /// Finish initialization of dofmap for cells
-    virtual void init_cell_finalize() = 0;
-
-    /// Return the topological dimension of the associated cell shape
-    virtual unsigned int topological_dimension() const = 0;
-
-    /// Return the geometric dimension of the associated cell shape
-    virtual unsigned int geometric_dimension() const = 0;
-
-    /// Return the dimension of the global finite element function space
-    virtual unsigned int global_dimension() const = 0;
-
-    virtual unsigned int local_dimension() const = 0;
-
-    /// Return the number of dofs on each cell facet
-    virtual unsigned int num_facet_dofs() const = 0;
-
-    /// Return the number of dofs associated with each cell entity of dimension d
-    virtual unsigned int num_entity_dofs(unsigned int d) const = 0;
-
-    /// Tabulate the local-to-global mapping of dofs on a cell
-    virtual void tabulate_dofs(unsigned int* dofs,
-                               const mesh& m,
-                               const cell& c) const = 0;
-
-    /// Tabulate the local-to-local mapping from facet dofs to cell dofs
-    virtual void tabulate_facet_dofs(unsigned int* dofs,
-                                     unsigned int facet) const = 0;
-
-    /// Tabulate the local-to-local mapping of dofs on entity (d, i)
-    virtual void tabulate_entity_dofs(unsigned int* dofs,
-                                      unsigned int d, unsigned int i) const = 0;
-
-    /// Tabulate the coordinates of all dofs on a cell
-    virtual void tabulate_coordinates(double** coordinates,
-                                      const cell& c) const = 0;
-
-    /// Return the number of sub dofmaps (for a mixed element)
-    virtual unsigned int num_sub_dofmaps() const = 0;
-
-    /// Create a new dofmap for sub dofmap i (for a mixed element)
-    virtual dofmap* create_sub_dofmap(unsigned int i) const = 0;
-
-    /// Create a new class instance
-    virtual dofmap* create() const = 0;
-
-  };
-
-
-  /// This class defines the interface for the tabulation of the cell
-  /// tensor corresponding to the local contribution to a form from
-  /// the integral over a cell.
-
-  class cell_integral
+  /// Destructor
+  virtual ~function()
   {
-  public:
+  }
 
-    /// Constructor
-    cell_integral() {}
+  /// Evaluate function at given point in cell
+  virtual void evaluate( double *       values,
+                         const double * coordinates,
+                         const cell &   c ) const = 0;
+};
 
-    /// Destructor
-    virtual ~cell_integral() {}
+/// This class defines the interface for a finite element.
 
-    /// Tabulate the tensor for the contribution from a local cell
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c) const = 0;
-  };
-
-  /// This class defines the interface for the tabulation of the
-  /// exterior facet tensor corresponding to the local contribution to
-  /// a form from the integral over an exterior facet.
-
-  class exterior_facet_integral
+class finite_element
+{
+public:
+  /// Constructor
+  finite_element()
   {
-  public:
+  }
 
-    /// Constructor
-    exterior_facet_integral() {}
-
-    /// Destructor
-    virtual ~exterior_facet_integral() {}
-
-    /// Tabulate the tensor for the contribution from a local exterior facet
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c,
-                                 unsigned int facet) const = 0;
-  };
-
-  /// This class defines the interface for the tabulation of the
-  /// interior facet tensor corresponding to the local contribution to
-  /// a form from the integral over an interior facet.
-
-  class interior_facet_integral
+  /// Destructor
+  virtual ~finite_element()
   {
-  public:
+  }
 
-    /// Constructor
-    interior_facet_integral() {}
+  /// Return a string identifying the finite element
+  virtual const char * signature() const = 0;
 
-    /// Destructor
-    virtual ~interior_facet_integral() {}
+  /// Return the cell shape
+  virtual shape cell_shape() const = 0;
 
-    /// Tabulate the tensor for the contribution from a local interior facet
-    virtual void tabulate_tensor(double* A,
-                                 const double * const * w,
-                                 const cell& c0,
-                                 const cell& c1,
-                                 unsigned int facet0,
-                                 unsigned int facet1) const = 0;
-  };
+  /// Return the topological dimension of the cell shape
+  virtual unsigned int topological_dimension() const = 0;
 
-  /// This class defines the interface for the assembly of the global
-  /// tensor corresponding to a form with r + n arguments, that is, a
-  /// mapping
-  ///
-  ///     a : V1 x V2 x ... Vr x W1 x W2 x ... x Wn -> R
-  ///
-  /// with arguments v1, v2, ..., vr, w1, w2, ..., wn. The rank r
-  /// global tensor A is defined by
-  ///
-  ///     A = a(V1, V2, ..., Vr, w1, w2, ..., wn),
-  ///
-  /// where each argument Vj represents the application to the
-  /// sequence of basis functions of Vj and w1, w2, ..., wn are given
-  /// fixed functions (coefficients).
+  /// Return the geometric dimension of the cell shape
+  virtual unsigned int geometric_dimension() const = 0;
 
-  class form
+  /// Return the dimension of the finite element function space
+  virtual unsigned int space_dimension() const = 0;
+
+  /// Return the rank of the value space
+  virtual unsigned int value_rank() const = 0;
+
+  /// Return the dimension of the value space for axis i
+  virtual unsigned int value_dimension( unsigned int i ) const = 0;
+
+  /// Compute mapped coordinates for evaluate_basis_from_coordinates()
+  virtual void evaluate_basis_map_coordinates( double &          X,
+                                               double &          Y,
+                                               double &          Z,
+                                               const double *    coordinates,
+                                               const ufc::cell & c ) const = 0;
+
+  /// Evaluate all basis functions at a given coordinate
+  virtual void evaluate_basis_from_coordinates( const double X,
+                                                const double Y,
+                                                const double Z,
+                                                double **    values ) const = 0;
+
+  /// Evaluate basis function i at given point in cell
+  virtual void evaluate_basis( unsigned int   i,
+                               double *       values,
+                               const double * coordinates,
+                               const cell &   c ) const = 0;
+
+  /// Evaluate all basis functions at given point in cell
+  virtual void evaluate_basis_all( double *       values,
+                                   const double * coordinates,
+                                   const cell &   c ) const = 0;
+
+  /// Evaluate order n derivatives of basis function i at given point in cell
+  virtual void evaluate_basis_derivatives( unsigned int   i,
+                                           unsigned int   n,
+                                           double *       values,
+                                           const double * coordinates,
+                                           const cell &   c ) const = 0;
+
+  /// Evaluate order n derivatives of all basis functions at given point in cell
+  virtual void evaluate_basis_derivatives_all( unsigned int   n,
+                                               double *       values,
+                                               const double * coordinates,
+                                               const cell &   c ) const = 0;
+
+  /// Evaluate linear functional for dof i on the function f
+  virtual double evaluate_dof( unsigned int     i,
+                               const function & f,
+                               const cell &     c ) const = 0;
+
+  /// Evaluate linear functionals for all dofs on the function f
+  virtual void evaluate_dofs( double *         values,
+                              const function & f,
+                              const cell &     c ) const = 0;
+
+  /// Interpolate vertex values from dof values
+  virtual void interpolate_vertex_values( double *       vertex_values,
+                                          const double * dof_values,
+                                          const cell &   c ) const = 0;
+
+  /// Map coordinate xhat from reference cell to coordinate x in cell
+  virtual void map_from_reference_cell( double *       x,
+                                        const double * xhat,
+                                        const cell &   c ) const = 0;
+
+  /// Map from coordinate x in cell to coordinate xhat in reference cell
+  virtual void map_to_reference_cell( double *       xhat,
+                                      const double * x,
+                                      const cell &   c ) const = 0;
+
+  /// Return the number of sub elements (for a mixed element)
+  virtual unsigned int num_sub_elements() const = 0;
+
+  /// Create a new finite element for sub element i (for a mixed element)
+  virtual finite_element * create_sub_element( unsigned int i ) const = 0;
+
+  /// Create a new class instance
+  virtual finite_element * create() const = 0;
+};
+
+/// This class defines the interface for a local-to-global mapping of
+/// degrees of freedom (dofs).
+
+class dofmap
+{
+public:
+  /// Constructor
+  dofmap()
   {
-  public:
+  }
 
-    /// Constructor
-    form() {}
+  /// Destructor
+  virtual ~dofmap()
+  {
+  }
 
-    /// Destructor
-    virtual ~form() {}
+  /// Return a string identifying the dofmap
+  virtual const char * signature() const = 0;
 
-    /// Return a string identifying the form
-    virtual const char* signature() const = 0;
+  /// Return true iff mesh entities of topological dimension d are needed
+  virtual bool needs_mesh_entities( unsigned int d ) const = 0;
 
-    /// Return the rank of the global tensor (r)
-    virtual unsigned int rank() const = 0;
+  /// Initialize dofmap for mesh (return true iff init_cell() is needed)
+  virtual bool init_mesh( const mesh & mesh ) = 0;
 
-    /// Return the number of coefficients (n)
-    virtual unsigned int num_coefficients() const = 0;
+  /// Initialize dofmap for given cell
+  virtual void init_cell( const mesh & m, const cell & c ) = 0;
 
-    /// Return the number of cell integrals
-    virtual unsigned int num_cell_integrals() const = 0;
+  /// Finish initialization of dofmap for cells
+  virtual void init_cell_finalize() = 0;
 
-    /// Return the number of exterior facet integrals
-    virtual unsigned int num_exterior_facet_integrals() const = 0;
+  /// Return the topological dimension of the associated cell shape
+  virtual unsigned int topological_dimension() const = 0;
 
-    /// Return the number of interior facet integrals
-    virtual unsigned int num_interior_facet_integrals() const = 0;
+  /// Return the geometric dimension of the associated cell shape
+  virtual unsigned int geometric_dimension() const = 0;
 
-    /// Create a new finite element for argument function i
-    virtual finite_element* create_finite_element(unsigned int i) const = 0;
+  /// Return the dimension of the global finite element function space
+  virtual unsigned int global_dimension() const = 0;
 
-    /// Create a new dofmap for argument function i
-    virtual dofmap* create_dofmap(unsigned int i) const = 0;
+  virtual unsigned int local_dimension() const = 0;
 
-    /// Create a new cell integral on sub domain i
-    virtual cell_integral* create_cell_integral(unsigned int i) const = 0;
+  /// Return the number of dofs on each cell facet
+  virtual unsigned int num_facet_dofs() const = 0;
 
-    /// Create a new exterior facet integral on sub domain i
-    virtual exterior_facet_integral*
-    create_exterior_facet_integral(unsigned int i) const = 0;
+  /// Return the number of dofs associated with each cell entity of dimension d
+  virtual unsigned int num_entity_dofs( unsigned int d ) const = 0;
 
-    /// Create a new interior facet integral on sub domain i
-    virtual interior_facet_integral*
-    create_interior_facet_integral(unsigned int i) const = 0;
+  /// Tabulate the local-to-global mapping of dofs on a cell
+  virtual void tabulate_dofs( unsigned int * dofs,
+                              const mesh &   m,
+                              const cell &   c ) const = 0;
 
-  };
+  /// Tabulate the local-to-local mapping from facet dofs to cell dofs
+  virtual void tabulate_facet_dofs( unsigned int * dofs,
+                                    unsigned int   facet ) const = 0;
+
+  /// Tabulate the local-to-local mapping of dofs on entity (d, i)
+  virtual void tabulate_entity_dofs( unsigned int * dofs,
+                                     unsigned int   d,
+                                     unsigned int   i ) const = 0;
+
+  /// Tabulate the coordinates of all dofs on a cell
+  virtual void tabulate_coordinates( double **    coordinates,
+                                     const cell & c ) const = 0;
+
+  /// Return the number of sub dofmaps (for a mixed element)
+  virtual unsigned int num_sub_dofmaps() const = 0;
+
+  /// Create a new dofmap for sub dofmap i (for a mixed element)
+  virtual dofmap * create_sub_dofmap( unsigned int i ) const = 0;
+
+  /// Create a new class instance
+  virtual dofmap * create() const = 0;
+};
+
+/// This class defines the interface for the tabulation of the cell
+/// tensor corresponding to the local contribution to a form from
+/// the integral over a cell.
+
+class cell_integral
+{
+public:
+  /// Constructor
+  cell_integral()
+  {
+  }
+
+  /// Destructor
+  virtual ~cell_integral()
+  {
+  }
+
+  /// Tabulate the tensor for the contribution from a local cell
+  virtual void tabulate_tensor( double *               A,
+                                const double * const * w,
+                                const cell &           c ) const = 0;
+};
+
+/// This class defines the interface for the tabulation of the
+/// exterior facet tensor corresponding to the local contribution to
+/// a form from the integral over an exterior facet.
+
+class exterior_facet_integral
+{
+public:
+  /// Constructor
+  exterior_facet_integral()
+  {
+  }
+
+  /// Destructor
+  virtual ~exterior_facet_integral()
+  {
+  }
+
+  /// Tabulate the tensor for the contribution from a local exterior facet
+  virtual void tabulate_tensor( double *               A,
+                                const double * const * w,
+                                const cell &           c,
+                                unsigned int           facet ) const = 0;
+};
+
+/// This class defines the interface for the tabulation of the
+/// interior facet tensor corresponding to the local contribution to
+/// a form from the integral over an interior facet.
+
+class interior_facet_integral
+{
+public:
+  /// Constructor
+  interior_facet_integral()
+  {
+  }
+
+  /// Destructor
+  virtual ~interior_facet_integral()
+  {
+  }
+
+  /// Tabulate the tensor for the contribution from a local interior facet
+  virtual void tabulate_tensor( double *               A,
+                                const double * const * w,
+                                const cell &           c0,
+                                const cell &           c1,
+                                unsigned int           facet0,
+                                unsigned int           facet1 ) const = 0;
+};
+
+/// This class defines the interface for the assembly of the global
+/// tensor corresponding to a form with r + n arguments, that is, a
+/// mapping
+///
+///     a : V1 x V2 x ... Vr x W1 x W2 x ... x Wn -> R
+///
+/// with arguments v1, v2, ..., vr, w1, w2, ..., wn. The rank r
+/// global tensor A is defined by
+///
+///     A = a(V1, V2, ..., Vr, w1, w2, ..., wn),
+///
+/// where each argument Vj represents the application to the
+/// sequence of basis functions of Vj and w1, w2, ..., wn are given
+/// fixed functions (coefficients).
+
+template < typename Form_t >
+class form
+{
+public:
+  inline static std::string name()
+  {
+    return "form< " + Form_t::name() + " >";
+  }
+
+public:
+  /// Return a string identifying the form
+  inline static const char * signature()
+  {
+    return Form_t::signature_impl();
+  }
+
+  /// Return the rank of the global tensor (r)
+  inline static unsigned int rank()
+  {
+    return Form_t::rank_impl();
+  }
+
+  /// Return the number of coefficients (n)
+  inline static unsigned int num_coefficients()
+  {
+    return Form_t::num_coefficients_impl();
+  }
+
+  /// Return the number of cell integrals
+  inline static unsigned int num_cell_integrals()
+  {
+    return Form_t::num_cell_integrals_impl();
+  }
+
+  /// Return the number of exterior facet integrals
+  inline static unsigned int num_exterior_facet_integrals()
+  {
+    return Form_t::num_exterior_facet_integrals_impl();
+  }
+
+  /// Return the number of interior facet integrals
+  inline static unsigned int num_interior_facet_integrals()
+  {
+    return Form_t::num_interior_facet_integrals_impl();
+  }
+
+  /// Create a new finite element for argument function i
+  virtual finite_element * create_finite_element( unsigned int i ) const = 0;
+
+  /// Create a new dofmap for argument function i
+  virtual dofmap * create_dofmap( unsigned int i ) const = 0;
+
+  /// Create a new cell integral on sub domain i
+  virtual cell_integral * create_cell_integral( unsigned int i ) const = 0;
+
+  /// Create a new exterior facet integral on sub domain i
+  virtual exterior_facet_integral *
+    create_exterior_facet_integral( unsigned int i ) const = 0;
+
+  /// Create a new interior facet integral on sub domain i
+  virtual interior_facet_integral *
+    create_interior_facet_integral( unsigned int i ) const = 0;
+
+protected:
+  // force Base class to be inherited
+  form() = default;
+
+  // allow child class to access the Base classes interface functions
+  friend Form_t;
+};
 
 }
 
