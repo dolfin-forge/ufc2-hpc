@@ -103,23 +103,29 @@ public:
 
 /// This class defines the interface for a general tensor-valued function.
 
+template< typename Function_t >
 class function
 {
 public:
-  /// Constructor
-  function()
+  inline static std::string name()
   {
+    return "function< " + Function_t::name() + " >";
   }
-
-  /// Destructor
-  virtual ~function()
-  {
-  }
-
   /// Evaluate function at given point in cell
-  virtual void evaluate( double *       values,
-                         const double * coordinates,
-                         const cell &   c ) const = 0;
+  inline void evaluate( double *       values,
+                        const double * coordinates,
+                        const cell &   c ) const
+  {
+    Function_t const & func = static_cast< Function_t const & >( *this );
+    func.evaluate_impl();
+  }
+
+protected:
+  // force Base class to be inherited
+  function() = default;
+
+  // allow child class to access the Base classes interface functions
+  friend Function_t;
 };
 
 /// This class defines the interface for a finite element.
@@ -196,14 +202,16 @@ public:
                                                const cell &   c ) const = 0;
 
   /// Evaluate linear functional for dof i on the function f
-  virtual double evaluate_dof( unsigned int     i,
-                               const function & f,
-                               const cell &     c ) const = 0;
+  template < typename Function_t >
+  double evaluate_dof( unsigned int                   i,
+                       const function< Function_t > & f,
+                       const cell &                   c ) const;
 
   /// Evaluate linear functionals for all dofs on the function f
-  virtual void evaluate_dofs( double *         values,
-                              const function & f,
-                              const cell &     c ) const = 0;
+  template < typename Function_t >
+  void evaluate_dofs( double *                       values,
+                      const function< Function_t > & f,
+                      const cell &                   c ) const;
 
   /// Interpolate vertex values from dof values
   virtual void interpolate_vertex_values( double *       vertex_values,
