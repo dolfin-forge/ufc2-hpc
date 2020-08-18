@@ -12,8 +12,31 @@
 
 const char UFC_VERSION[] = "3.0.0";
 
+#include <iostream>
+
 namespace ufc
 {
+
+//-----------------------------------------------------------------------------
+
+namespace traits
+{
+
+template < typename T, typename... >
+struct join_tuples
+{
+  using type = T;
+};
+
+template < typename... Ts1, typename... Ts2, typename... Ts3 >
+struct join_tuples< std::tuple< Ts1... >, std::tuple< Ts2... >, Ts3... >
+  : public join_tuples< std::tuple< Ts1..., Ts2... >, Ts3... >
+{
+};
+
+} // namespace traits
+
+//-----------------------------------------------------------------------------
 
 /// Valid cell shapes
 enum shape
@@ -24,6 +47,8 @@ enum shape
   tetrahedron,
   hexahedron
 };
+
+//-----------------------------------------------------------------------------
 
 /// This class defines the data structure for a finite element mesh.
 
@@ -52,6 +77,8 @@ public:
   /// Array of the global number of entities of each topological dimension
   unsigned int * num_entities;
 };
+
+//-----------------------------------------------------------------------------
 
 /// This class defines the data structure for a cell in a mesh.
 
@@ -101,16 +128,14 @@ public:
   int mesh_identifier;
 };
 
+//-----------------------------------------------------------------------------
+
 /// This class defines the interface for a general tensor-valued function.
 
-template< typename Function_t >
+template < typename Function_t >
 class function
 {
 public:
-  inline static std::string name()
-  {
-    return "function< " + Function_t::name() + " >";
-  }
   /// Evaluate function at given point in cell
   inline void evaluate( double *       values,
                         const double * coordinates,
@@ -120,7 +145,7 @@ public:
     func.evaluate_impl();
   }
 
-protected:
+private:
   // force Base class to be inherited
   function() = default;
 
@@ -128,191 +153,345 @@ protected:
   friend Function_t;
 };
 
-/// This class defines the interface for a finite element.
+//-----------------------------------------------------------------------------
 
+/// This class defines the interface for a finite element.
+template < typename Element_t >
 class finite_element
 {
 public:
-  /// Constructor
-  finite_element()
-  {
-  }
+  using element_type = Element_t;
 
-  /// Destructor
-  virtual ~finite_element()
-  {
-  }
+  // this type is a tuple containing all types of sub elements
+  // if there are no sub elements the tuple is empty
+  using sub_element_types = typename element_type::sub_element_types;
+  // using sub_element_types =
+  //   typename join_tuples< element_type::sub_element_types >::type
 
+public:
   /// Return a string identifying the finite element
-  virtual const char * signature() const = 0;
+  inline static constexpr const char * signature()
+  {
+    return element_type::signature_impl();
+  }
 
   /// Return the cell shape
-  virtual shape cell_shape() const = 0;
+  inline static constexpr shape cell_shape()
+  {
+    return element_type::cell_shape_impl();
+  }
 
   /// Return the topological dimension of the cell shape
-  virtual unsigned int topological_dimension() const = 0;
+  inline static constexpr unsigned int topological_dimension()
+  {
+    return element_type::topological_dimension_impl();
+  }
 
   /// Return the geometric dimension of the cell shape
-  virtual unsigned int geometric_dimension() const = 0;
+  inline static constexpr unsigned int geometric_dimension()
+  {
+    return element_type::geometric_dimension_impl();
+  }
 
   /// Return the dimension of the finite element function space
-  virtual unsigned int space_dimension() const = 0;
+  inline static constexpr unsigned int space_dimension()
+  {
+    return element_type::space_dimension_impl();
+  }
 
   /// Return the rank of the value space
-  virtual unsigned int value_rank() const = 0;
+  inline static constexpr unsigned int value_rank()
+  {
+    return element_type::value_rank_impl();
+  }
 
   /// Return the dimension of the value space for axis i
-  virtual unsigned int value_dimension( unsigned int i ) const = 0;
+  inline static constexpr unsigned int value_dimension( unsigned int i )
+  {
+    return element_type::value_dimension_impl();
+  }
 
   /// Compute mapped coordinates for evaluate_basis_from_coordinates()
-  virtual void evaluate_basis_map_coordinates( double &          X,
-                                               double &          Y,
-                                               double &          Z,
-                                               const double *    coordinates,
-                                               const ufc::cell & c ) const = 0;
+  inline void evaluate_basis_map_coordinates( double &          X,
+                                              double &          Y,
+                                              double &          Z,
+                                              const double *    coordinates,
+                                              const ufc::cell & c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_map_coordinates_impl(
+      X, Y, Z, coordinates, c );
+  }
 
   /// Evaluate all basis functions at a given coordinate
-  virtual void evaluate_basis_from_coordinates( const double X,
-                                                const double Y,
-                                                const double Z,
-                                                double **    values ) const = 0;
+  inline void evaluate_basis_from_coordinates( const double X,
+                                               const double Y,
+                                               const double Z,
+                                               double **    values ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_from_coordinates_impl( X, Y, Z, values );
+  }
 
   /// Evaluate basis function i at given point in cell
-  virtual void evaluate_basis( unsigned int   i,
-                               double *       values,
-                               const double * coordinates,
-                               const cell &   c ) const = 0;
+  inline void evaluate_basis( unsigned int   i,
+                              double *       values,
+                              const double * coordinates,
+                              const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_impl( i, values, coordinates, c );
+  }
 
   /// Evaluate all basis functions at given point in cell
-  virtual void evaluate_basis_all( double *       values,
-                                   const double * coordinates,
-                                   const cell &   c ) const = 0;
+  inline void evaluate_basis_all( double *       values,
+                                  const double * coordinates,
+                                  const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_all_impl( values, coordinates, c );
+  }
 
   /// Evaluate order n derivatives of basis function i at given point in cell
-  virtual void evaluate_basis_derivatives( unsigned int   i,
-                                           unsigned int   n,
-                                           double *       values,
-                                           const double * coordinates,
-                                           const cell &   c ) const = 0;
+  inline void evaluate_basis_derivatives( unsigned int   i,
+                                          unsigned int   n,
+                                          double *       values,
+                                          const double * coordinates,
+                                          const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_derivatives_impl(
+      i, n, values, coordinates, c );
+  }
 
   /// Evaluate order n derivatives of all basis functions at given point in cell
-  virtual void evaluate_basis_derivatives_all( unsigned int   n,
-                                               double *       values,
-                                               const double * coordinates,
-                                               const cell &   c ) const = 0;
+  inline void evaluate_basis_derivatives_all( unsigned int   n,
+                                              double *       values,
+                                              const double * coordinates,
+                                              const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_basis_derivatives_all_impl(
+      n, values, coordinates, c );
+  }
 
   /// Evaluate linear functional for dof i on the function f
   template < typename Function_t >
-  double evaluate_dof( unsigned int                   i,
-                       const function< Function_t > & f,
-                       const cell &                   c ) const;
+  inline double evaluate_dof( unsigned int                   i,
+                              const function< Function_t > & f,
+                              const cell &                   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_dof_impl( i, f, c );
+  }
 
   /// Evaluate linear functionals for all dofs on the function f
   template < typename Function_t >
-  void evaluate_dofs( double *                       values,
-                      const function< Function_t > & f,
-                      const cell &                   c ) const;
+  inline void evaluate_dofs( double *                       values,
+                             const function< Function_t > & f,
+                             const cell &                   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.evaluate_dofs_impl( values, f, c );
+  }
 
   /// Interpolate vertex values from dof values
-  virtual void interpolate_vertex_values( double *       vertex_values,
-                                          const double * dof_values,
-                                          const cell &   c ) const = 0;
+  inline void interpolate_vertex_values( double *       vertex_values,
+                                         const double * dof_values,
+                                         const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.interpolate_vertex_values_impl(
+      vertex_values, dof_values, c );
+  }
 
   /// Map coordinate xhat from reference cell to coordinate x in cell
-  virtual void map_from_reference_cell( double *       x,
-                                        const double * xhat,
-                                        const cell &   c ) const = 0;
+  inline void map_from_reference_cell( double *       x,
+                                       const double * xhat,
+                                       const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.map_from_reference_cell_impl( x, xhat, c );
+  }
 
   /// Map from coordinate x in cell to coordinate xhat in reference cell
-  virtual void map_to_reference_cell( double *       xhat,
-                                      const double * x,
-                                      const cell &   c ) const = 0;
+  inline void map_to_reference_cell( double *       xhat,
+                                     const double * x,
+                                     const cell &   c ) const
+  {
+    element_type const & element = static_cast< element_type const & >( *this );
+    return element.map_to_reference_cell_impl( xhat, x, c );
+  }
 
   /// Return the number of sub elements (for a mixed element)
-  virtual unsigned int num_sub_elements() const = 0;
+  inline static constexpr unsigned int num_sub_elements()
+  {
+    return element_type::num_sub_elements();
+  }
 
   /// Create a new finite element for sub element i (for a mixed element)
-  virtual finite_element * create_sub_element( unsigned int i ) const = 0;
+  template < uint I >
+  inline auto create_sub_element() const ->
+    typename std::tuple_element< I, sub_element_types >::type *
+  {
+    using T = typename std::tuple_element< I, sub_element_types >::type;
+    return new T;
+  }
 
   /// Create a new class instance
-  virtual finite_element * create() const = 0;
+  inline element_type * create() const
+  {
+    return new element_type;
+  }
+
+private:
+  // force Base class to be inherited
+  finite_element() = default;
+
+  // allow child class to access the Base classes interface functions
+  friend element_type;
 };
+
+//-----------------------------------------------------------------------------
 
 /// This class defines the interface for a local-to-global mapping of
 /// degrees of freedom (dofs).
 
+template < typename DofMap_t >
 class dofmap
 {
 public:
-  /// Constructor
-  dofmap()
-  {
-  }
+  using dofmap_type = DofMap_t;
 
-  /// Destructor
-  virtual ~dofmap()
-  {
-  }
-
+  // this type is a tuple containing all types of sub dofmaps
+  // if there are no sub dofmaps the tuple is empty
+  using sub_dofmap_types = typename dofmap_type::sub_dofmap_types;
+  // using sub_dofmap_types =
+  //   typename join_tuples< dofmap_type::sub_dofmap_types >::type
+public:
   /// Return a string identifying the dofmap
-  virtual const char * signature() const = 0;
+  inline static constexpr const char * signature()
+  {
+    return dofmap_type::signature_impl();
+  }
 
   /// Return true iff mesh entities of topological dimension d are needed
-  virtual bool needs_mesh_entities( unsigned int d ) const = 0;
+  inline static constexpr bool needs_mesh_entities( unsigned int d )
+  {
+    return dofmap_type::needs_mesh_entities_impl( d );
+  }
 
   /// Initialize dofmap for mesh (return true iff init_cell() is needed)
-  virtual bool init_mesh( const mesh & mesh ) = 0;
+  inline static constexpr bool init_mesh( const mesh & mesh )
+  {
+    return dofmap_type::init_mesh_impl( mesh );
+  }
 
   /// Initialize dofmap for given cell
-  virtual void init_cell( const mesh & m, const cell & c ) = 0;
+  inline static constexpr void init_cell( const mesh & m, const cell & c )
+  {
+    return dofmap_type::init_cell_impl( m, c );
+  }
 
   /// Finish initialization of dofmap for cells
-  virtual void init_cell_finalize() = 0;
+  inline static constexpr void init_cell_finalize()
+  {
+    return dofmap_type::init_cell_finalize_impl();
+  }
 
   /// Return the topological dimension of the associated cell shape
-  virtual unsigned int topological_dimension() const = 0;
+  inline static constexpr unsigned int topological_dimension()
+  {
+    return dofmap_type::topological_dimension_impl();
+  }
 
   /// Return the geometric dimension of the associated cell shape
-  virtual unsigned int geometric_dimension() const = 0;
+  inline static constexpr unsigned int geometric_dimension()
+  {
+    return dofmap_type::geometric_dimension_impl();
+  }
 
   /// Return the dimension of the global finite element function space
-  virtual unsigned int global_dimension() const = 0;
+  inline static constexpr unsigned int global_dimension()
+  {
+    return dofmap_type::global_dimension_impl();
+  }
 
-  virtual unsigned int local_dimension() const = 0;
+  inline static constexpr unsigned int local_dimension()
+  {
+    return dofmap_type::local_dimension_impl();
+  }
 
   /// Return the number of dofs on each cell facet
-  virtual unsigned int num_facet_dofs() const = 0;
+  inline static constexpr unsigned int num_facet_dofs()
+  {
+    return dofmap_type::num_facet_dofs_impl();
+  }
 
   /// Return the number of dofs associated with each cell entity of dimension d
-  virtual unsigned int num_entity_dofs( unsigned int d ) const = 0;
+  inline static constexpr unsigned int num_entity_dofs( unsigned int d )
+  {
+    return dofmap_type::num_entity_dofs_impl( d );
+  }
 
   /// Tabulate the local-to-global mapping of dofs on a cell
-  virtual void tabulate_dofs( unsigned int * dofs,
-                              const mesh &   m,
-                              const cell &   c ) const = 0;
+  inline static constexpr void
+    tabulate_dofs( unsigned int * dofs, const mesh & m, const cell & c )
+  {
+    return dofmap_type::tabulate_dofs_impl( dofs, m, c );
+  }
 
   /// Tabulate the local-to-local mapping from facet dofs to cell dofs
-  virtual void tabulate_facet_dofs( unsigned int * dofs,
-                                    unsigned int   facet ) const = 0;
+  inline static constexpr void tabulate_facet_dofs( unsigned int * dofs,
+                                                    unsigned int   facet )
+  {
+    return dofmap_type::tabulate_facet_dofs_impl( dofs, facet );
+  }
 
   /// Tabulate the local-to-local mapping of dofs on entity (d, i)
-  virtual void tabulate_entity_dofs( unsigned int * dofs,
-                                     unsigned int   d,
-                                     unsigned int   i ) const = 0;
+  inline static constexpr void
+    tabulate_entity_dofs( unsigned int * dofs, unsigned int d, unsigned int i )
+  {
+    return dofmap_type::tabulate_entity_dofs_impl( dofs, d, i );
+  }
 
   /// Tabulate the coordinates of all dofs on a cell
-  virtual void tabulate_coordinates( double **    coordinates,
-                                     const cell & c ) const = 0;
+  inline static constexpr void tabulate_coordinates( double **    coordinates,
+                                                     const cell & c )
+  {
+    return dofmap_type::tabulate_coordinates_impl( coordinates, c );
+  }
 
   /// Return the number of sub dofmaps (for a mixed element)
-  virtual unsigned int num_sub_dofmaps() const = 0;
+  inline static constexpr unsigned int num_sub_dofmaps()
+  {
+    return dofmap_type::num_sub_dofmaps_impl();
+  }
 
-  /// Create a new dofmap for sub dofmap i (for a mixed element)
-  virtual dofmap * create_sub_dofmap( unsigned int i ) const = 0;
+  /// Create a new finite element for sub element i (for a mixed element)
+  template < uint I >
+  inline auto create_sub_dofmap() const ->
+    typename std::tuple_element< I, sub_dofmap_types >::type *
+  {
+    using T = typename std::tuple_element< I, sub_dofmap_types >::type;
+    return new T;
+  }
 
   /// Create a new class instance
-  virtual dofmap * create() const = 0;
+  inline dofmap_type * create() const
+  {
+    return new dofmap_type;
+  }
+
+private:
+  // force Base class to be inherited
+  dofmap() = default;
+
+  // allow child class to access the Base classes interface functions
+  friend dofmap_type;
 };
+
+//-----------------------------------------------------------------------------
 
 /// This class defines the interface for the tabulation of the cell
 /// tensor corresponding to the local contribution to a form from
@@ -337,6 +516,8 @@ public:
                                 const cell &           c ) const = 0;
 };
 
+//-----------------------------------------------------------------------------
+
 /// This class defines the interface for the tabulation of the
 /// exterior facet tensor corresponding to the local contribution to
 /// a form from the integral over an exterior facet.
@@ -360,6 +541,8 @@ public:
                                 const cell &           c,
                                 unsigned int           facet ) const = 0;
 };
+
+//-----------------------------------------------------------------------------
 
 /// This class defines the interface for the tabulation of the
 /// interior facet tensor corresponding to the local contribution to
@@ -387,6 +570,8 @@ public:
                                 unsigned int           facet1 ) const = 0;
 };
 
+//-----------------------------------------------------------------------------
+
 /// This class defines the interface for the assembly of the global
 /// tensor corresponding to a form with r + n arguments, that is, a
 /// mapping
@@ -406,66 +591,98 @@ template < typename Form_t >
 class form
 {
 public:
-  inline static std::string name()
-  {
-    return "form< " + Form_t::name() + " >";
-  }
+  using finite_element_types = typename Form_t::finite_element_types;
+  using dofmap_types         = typename Form_t::dofmap_types;
+  using cell_integral_types  = typename Form_t::cell_integral_types;
+  using exterior_facet_integral_types =
+    typename Form_t::exterior_facet_integral_types;
+  using interior_facet_integral_types =
+    typename Form_t::interior_facet_integral_types;
 
 public:
   /// Return a string identifying the form
-  inline static const char * signature()
+  inline static constexpr const char * signature()
   {
     return Form_t::signature_impl();
   }
 
   /// Return the rank of the global tensor (r)
-  inline static unsigned int rank()
+  inline static constexpr unsigned int rank()
   {
     return Form_t::rank_impl();
   }
 
   /// Return the number of coefficients (n)
-  inline static unsigned int num_coefficients()
+  inline static constexpr unsigned int num_coefficients()
   {
     return Form_t::num_coefficients_impl();
   }
 
   /// Return the number of cell integrals
-  inline static unsigned int num_cell_integrals()
+  inline static constexpr unsigned int num_cell_integrals()
   {
     return Form_t::num_cell_integrals_impl();
   }
 
   /// Return the number of exterior facet integrals
-  inline static unsigned int num_exterior_facet_integrals()
+  inline static constexpr unsigned int num_exterior_facet_integrals()
   {
     return Form_t::num_exterior_facet_integrals_impl();
   }
 
   /// Return the number of interior facet integrals
-  inline static unsigned int num_interior_facet_integrals()
+  inline static constexpr unsigned int num_interior_facet_integrals()
   {
     return Form_t::num_interior_facet_integrals_impl();
   }
 
   /// Create a new finite element for argument function i
-  virtual finite_element * create_finite_element( unsigned int i ) const = 0;
+  template < unsigned int I >
+  inline auto create_finite_element() const ->
+    typename std::tuple_element< I, finite_element_types >::type *
+  {
+    using T = typename std::tuple_element< I, finite_element_types >::type;
+    return new T;
+  }
 
   /// Create a new dofmap for argument function i
-  virtual dofmap * create_dofmap( unsigned int i ) const = 0;
+  template < unsigned int I >
+  inline auto create_dofmap() const ->
+    typename std::tuple_element< I, dofmap_types >::type *
+  {
+    using T = typename std::tuple_element< I, dofmap_types >::type;
+    return new T;
+  }
 
   /// Create a new cell integral on sub domain i
-  virtual cell_integral * create_cell_integral( unsigned int i ) const = 0;
+  template < unsigned int I >
+  inline auto create_cell_integral() const ->
+    typename std::tuple_element< I, cell_integral_types >::type *
+  {
+    using T = typename std::tuple_element< I, cell_integral_types >::type;
+    return new T;
+  }
 
   /// Create a new exterior facet integral on sub domain i
-  virtual exterior_facet_integral *
-    create_exterior_facet_integral( unsigned int i ) const = 0;
+  template < unsigned int I >
+  inline auto create_exterior_facet_integral() const ->
+    typename std::tuple_element< I, exterior_facet_integral_types >::type *
+  {
+    using T =
+      typename std::tuple_element< I, exterior_facet_integral_types >::type;
+    return new T;
+  }
 
   /// Create a new interior facet integral on sub domain i
-  virtual interior_facet_integral *
-    create_interior_facet_integral( unsigned int i ) const = 0;
+  template < unsigned int I >
+  inline auto create_interior_facet_integral() const ->
+    typename std::tuple_element< I, interior_facet_integral >::type *
+  {
+    using T = typename std::tuple_element< I, interior_facet_integral >::type;
+    return new T;
+  }
 
-protected:
+private:
   // force Base class to be inherited
   form() = default;
 
@@ -473,6 +690,8 @@ protected:
   friend Form_t;
 };
 
-}
+//-----------------------------------------------------------------------------
+
+} // namespace ufc
 
 #endif
