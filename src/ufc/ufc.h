@@ -164,7 +164,7 @@ public:
 
   // this type is a tuple containing all types of sub elements
   // if there are no sub elements the tuple is empty
-  using sub_element_types = typename element_type::sub_element_types;
+  // using sub_element_types = typename element_type::sub_element_types;
   // using sub_element_types =
   //   typename join_tuples< element_type::sub_element_types >::type
 
@@ -208,7 +208,13 @@ public:
   /// Return the dimension of the value space for axis i
   inline static constexpr unsigned int value_dimension( unsigned int i )
   {
-    return element_type::value_dimension_impl();
+    return element_type::value_dimension_impl( i );
+  }
+
+  /// Return the number of sub elements (for a mixed element)
+  inline static constexpr unsigned int num_sub_elements()
+  {
+    return element_type::num_sub_elements_impl();
   }
 
   /// Compute mapped coordinates for evaluate_basis_from_coordinates()
@@ -323,27 +329,6 @@ public:
     return element.map_to_reference_cell_impl( xhat, x, c );
   }
 
-  /// Return the number of sub elements (for a mixed element)
-  inline static constexpr unsigned int num_sub_elements()
-  {
-    return element_type::num_sub_elements();
-  }
-
-  /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_element() const ->
-    typename std::tuple_element< I, sub_element_types >::type *
-  {
-    using T = typename std::tuple_element< I, sub_element_types >::type;
-    return new T;
-  }
-
-  /// Create a new class instance
-  inline element_type * create() const
-  {
-    return new element_type;
-  }
-
 private:
   // force Base class to be inherited
   finite_element() = default;
@@ -365,7 +350,7 @@ public:
 
   // this type is a tuple containing all types of sub dofmaps
   // if there are no sub dofmaps the tuple is empty
-  using sub_dofmap_types = typename dofmap_type::sub_dofmap_types;
+  // using sub_dofmap_types = typename dofmap_type::sub_dofmap_types;
   // using sub_dofmap_types =
   //   typename join_tuples< dofmap_type::sub_dofmap_types >::type
 public:
@@ -382,9 +367,10 @@ public:
   }
 
   /// Initialize dofmap for mesh (return true iff init_cell() is needed)
-  inline static constexpr bool init_mesh( const mesh & mesh )
+  inline bool init_mesh( const mesh & mesh )
   {
-    return dofmap_type::init_mesh_impl( mesh );
+    dofmap_type & dof = static_cast< dofmap_type & >( *this );
+    return dof.init_mesh_impl( mesh );
   }
 
   /// Initialize dofmap for given cell
@@ -412,9 +398,10 @@ public:
   }
 
   /// Return the dimension of the global finite element function space
-  inline static constexpr unsigned int global_dimension()
+  inline unsigned int global_dimension() const
   {
-    return dofmap_type::global_dimension_impl();
+    dofmap_type const & dof = static_cast< dofmap_type const & >( *this );
+    return dof.global_dimension_impl();
   }
 
   inline static constexpr unsigned int local_dimension()
@@ -466,21 +453,6 @@ public:
   inline static constexpr unsigned int num_sub_dofmaps()
   {
     return dofmap_type::num_sub_dofmaps_impl();
-  }
-
-  /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_dofmap() const ->
-    typename std::tuple_element< I, sub_dofmap_types >::type *
-  {
-    using T = typename std::tuple_element< I, sub_dofmap_types >::type;
-    return new T;
-  }
-
-  /// Create a new class instance
-  inline dofmap_type * create() const
-  {
-    return new dofmap_type;
   }
 
 private:
