@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 2.2.0.
+// This is UFC (Unified Form-assembly Code) v. 3.0.0.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -12,7 +12,7 @@
 
 const char UFC_VERSION[] = "3.0.0";
 
-#include <iostream>
+#include <tuple>
 
 namespace ufc
 {
@@ -136,21 +136,24 @@ template < typename Function_t >
 class function
 {
 public:
+  using function_type = Function_t;
+
+public:
   /// Evaluate function at given point in cell
   inline void evaluate( double *       values,
                         const double * coordinates,
                         const cell &   c ) const
   {
-    Function_t const & func = static_cast< Function_t const & >( *this );
-    func.evaluate_impl();
+    function_type const & func = static_cast< function_type const & >( *this );
+    func.evaluate_impl( values, coordinates, c );
   }
 
-private:
+protected:
   // force Base class to be inherited
   function() = default;
 
   // allow child class to access the Base classes interface functions
-  friend Function_t;
+  friend function_type;
 };
 
 //-----------------------------------------------------------------------------
@@ -161,12 +164,6 @@ class finite_element
 {
 public:
   using element_type = Element_t;
-
-  // this type is a tuple containing all types of sub elements
-  // if there are no sub elements the tuple is empty
-  // using sub_element_types = typename element_type::sub_element_types;
-  // using sub_element_types =
-  //   typename join_tuples< element_type::sub_element_types >::type
 
 public:
   /// Return a string identifying the finite element
@@ -329,6 +326,12 @@ public:
     return element.map_to_reference_cell_impl( xhat, x, c );
   }
 
+  /// Create a new class instance
+  inline element_type * create() const
+  {
+    return new element_type;
+  }
+
 private:
   // force Base class to be inherited
   finite_element() = default;
@@ -348,11 +351,6 @@ class dofmap
 public:
   using dofmap_type = DofMap_t;
 
-  // this type is a tuple containing all types of sub dofmaps
-  // if there are no sub dofmaps the tuple is empty
-  // using sub_dofmap_types = typename dofmap_type::sub_dofmap_types;
-  // using sub_dofmap_types =
-  //   typename join_tuples< dofmap_type::sub_dofmap_types >::type
 public:
   /// Return a string identifying the dofmap
   inline static constexpr const char * signature()
@@ -453,6 +451,12 @@ public:
   inline static constexpr unsigned int num_sub_dofmaps()
   {
     return dofmap_type::num_sub_dofmaps_impl();
+  }
+
+  /// Create a new class instance
+  inline dofmap_type * create() const
+  {
+    return new dofmap_type;
   }
 
 private:
@@ -563,15 +567,6 @@ template < typename Form_t >
 class form
 {
 public:
-  using finite_element_types = typename Form_t::finite_element_types;
-  using dofmap_types         = typename Form_t::dofmap_types;
-  using cell_integral_types  = typename Form_t::cell_integral_types;
-  using exterior_facet_integral_types =
-    typename Form_t::exterior_facet_integral_types;
-  using interior_facet_integral_types =
-    typename Form_t::interior_facet_integral_types;
-
-public:
   /// Return a string identifying the form
   inline static constexpr const char * signature()
   {
@@ -606,52 +601,6 @@ public:
   inline static constexpr unsigned int num_interior_facet_integrals()
   {
     return Form_t::num_interior_facet_integrals_impl();
-  }
-
-  /// Create a new finite element for argument function i
-  template < unsigned int I >
-  inline auto create_finite_element() const ->
-    typename std::tuple_element< I, finite_element_types >::type *
-  {
-    using T = typename std::tuple_element< I, finite_element_types >::type;
-    return new T;
-  }
-
-  /// Create a new dofmap for argument function i
-  template < unsigned int I >
-  inline auto create_dofmap() const ->
-    typename std::tuple_element< I, dofmap_types >::type *
-  {
-    using T = typename std::tuple_element< I, dofmap_types >::type;
-    return new T;
-  }
-
-  /// Create a new cell integral on sub domain i
-  template < unsigned int I >
-  inline auto create_cell_integral() const ->
-    typename std::tuple_element< I, cell_integral_types >::type *
-  {
-    using T = typename std::tuple_element< I, cell_integral_types >::type;
-    return new T;
-  }
-
-  /// Create a new exterior facet integral on sub domain i
-  template < unsigned int I >
-  inline auto create_exterior_facet_integral() const ->
-    typename std::tuple_element< I, exterior_facet_integral_types >::type *
-  {
-    using T =
-      typename std::tuple_element< I, exterior_facet_integral_types >::type;
-    return new T;
-  }
-
-  /// Create a new interior facet integral on sub domain i
-  template < unsigned int I >
-  inline auto create_interior_facet_integral() const ->
-    typename std::tuple_element< I, interior_facet_integral >::type *
-  {
-    using T = typename std::tuple_element< I, interior_facet_integral >::type;
-    return new T;
   }
 
 private:

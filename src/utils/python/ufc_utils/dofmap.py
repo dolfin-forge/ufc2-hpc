@@ -135,21 +135,15 @@ private:
 %(tabulate_coordinates)s
   }
 
+public:
   /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_dofmap() const ->
+  template < unsigned int I >
+  inline static auto create_sub_dofmap() ->
     typename std::tuple_element< I, sub_dofmap_types >::type *
   {
-    using T = typename std::tuple_element< I, sub_dofmap_types >::type;
+    using T = typename std:: tuple_element< I, sub_dofmap_types >::type;
     return new T;
   }
-
-  /// Create a new class instance
-  inline dofmap_type * create() const
-  {
-    return new dofmap_type;
-  }
-
 };
 """
 
@@ -276,21 +270,15 @@ private:
   inline static constexpr void tabulate_coordinates_impl( double **         coordinates,
                                                           const ufc::cell & c );
 
+public:
   /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_dofmap() const ->
+  template < unsigned int I >
+  inline static auto create_sub_dofmap() ->
     typename std::tuple_element< I, sub_dofmap_types >::type *
   {
-    using T = typename std::tuple_element< I, sub_dofmap_types >::type;
+    using T = typename std:: tuple_element< I, sub_dofmap_types >::type;
     return new T;
   }
-
-  /// Create a new class instance
-  inline dofmap_type * create() const
-  {
-    return new dofmap_type;
-  }
-
 };
 """
 

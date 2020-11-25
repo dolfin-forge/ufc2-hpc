@@ -19,13 +19,23 @@ form_combined = """\
 /// sequence of basis functions of Vj and w1, w2, ..., wn are given
 /// fixed functions (coefficients).
 
-class %(classname)s: public ufc::form
+class %(classname)s: public ufc::form< %(classname)s >
 {%(members)s
+public:
+  using form_type     = %(classname)s;
+  using ufc_form_type = ufc::finite_element< %(classname)s >;
+
+  using finite_element_types          = std::tuple< %(create_finite_element)s >;
+  using dofmap_types                  = std::tuple< %(create_dofmap)s >;
+  using cell_integral_types           = std::tuple< %(create_cell_integral)s >;
+  using exterior_facet_integral_types = std::tuple< %(create_exterior_facet_integral)s >;
+  using interior_facet_integral_types = std::tuple< %(create_interior_facet_integral)s >;
+
 public:
 
   /// Constructor
   %(classname)s(%(constructor_arguments)s)
-    : ufc::form()%(initializer_list)s
+    : ufc::form< %(classname)s >()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -36,72 +46,91 @@ public:
 %(destructor)s
   }
 
+  /// Create a new finite element for argument function i
+  template < unsigned int I >
+  inline static auto create_finite_element() ->
+    typename std::tuple_element< I, finite_element_types >::type *
+  {
+    using T = typename std::tuple_element< I, finite_element_types >::type;
+    return new T;
+  }
+
+  /// Create a new dofmap for argument function i
+  template < unsigned int I >
+  inline static auto create_dofmap() ->
+    typename std::tuple_element< I, dofmap_types >::type *
+  {
+    using T = typename std::tuple_element< I, dofmap_types >::type;
+    return new T;
+  }
+
+  /// Create a new cell integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_cell_integral() ->
+    typename std::tuple_element< I, cell_integral_types >::type *
+  {
+    using T = typename std::tuple_element< I, cell_integral_types >::type;
+    return new T;
+  }
+
+  /// Create a new exterior facet integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_exterior_facet_integral() ->
+    typename std::tuple_element< I, exterior_facet_integral_types >::type *
+  {
+    using T =
+      typename std::tuple_element< I, exterior_facet_integral_types >::type;
+    return new T;
+  }
+
+  /// Create a new interior facet integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_interior_facet_integral() ->
+    typename std::tuple_element< I, interior_facet_integral_types >::type *
+  {
+    using T = typename std::tuple_element< I, interior_facet_integral_types >::type;
+    return new T;
+  }
+
+private:
+  /// allow ufc_element_type to access private member functions
+  friend ufc_form_type;
+
   /// Return a string identifying the form
-  inline const char* signature() const
+  inline static constexpr const char * signature_impl()
   {
 %(signature)s
   }
 
   /// Return the rank of the global tensor (r)
-  inline unsigned int rank() const
+  inline static constexpr unsigned int rank_impl()
   {
 %(rank)s
   }
 
   /// Return the number of coefficients (n)
-  inline unsigned int num_coefficients() const
+  inline static constexpr unsigned int num_coefficients_impl()
   {
 %(num_coefficients)s
   }
 
   /// Return the number of cell domains
-  inline unsigned int num_cell_integrals() const
+  inline static constexpr unsigned int num_cell_integrals_impl()
   {
 %(num_cell_domains)s
   }
 
   /// Return the number of exterior facet domains
-  inline unsigned int num_exterior_facet_integrals() const
+  inline static constexpr unsigned int num_exterior_facet_integrals_impl()
   {
 %(num_exterior_facet_domains)s
   }
 
   /// Return the number of interior facet domains
-  inline unsigned int num_interior_facet_integrals() const
+  inline static constexpr unsigned int num_interior_facet_integrals_impl()
   {
 %(num_interior_facet_domains)s
   }
-
-  /// Create a new finite element for argument function i
-  ufc::finite_element* create_finite_element(unsigned int i) const
-  {
-%(create_finite_element)s
-  }
-
-  /// Create a new dofmap for argument function i
-  ufc::dofmap* create_dofmap(unsigned int i) const
-  {
-%(create_dofmap)s
-  }
-
-  /// Create a new cell integral on sub domain i
-  inline ufc::cell_integral* create_cell_integral(unsigned int i) const
-  {
-%(create_cell_integral)s
-  }
-
-  /// Create a new exterior facet integral on sub domain i
-  inline ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const
-  {
-%(create_exterior_facet_integral)s
-  }
-
-  /// Create a new interior facet integral on sub domain i
-  inline ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const
-  {
-%(create_interior_facet_integral)s
-  }
-
 };
 """
 
@@ -121,13 +150,23 @@ form_header = """\
 /// sequence of basis functions of Vj and w1, w2, ..., wn are given
 /// fixed functions (coefficients).
 
-class %(classname)s: public ufc::form
+class %(classname)s: public ufc::form< %(classname)s >
 {%(members)s
+public:
+  using form_type     = %(classname)s;
+  using ufc_form_type = ufc::finite_element< %(classname)s >;
+
+  using finite_element_types          = typename TODO; // %(create_finite_element)s
+  using dofmap_types                  = typename TODO; // %(create_dofmap)s
+  using cell_integral_types           = typename TODO; // %(create_cell_integral)s
+  using exterior_facet_integral_types = typename TODO; // %(create_exterior_facet_integral)s
+  using interior_facet_integral_types = typename TODO; // %(create_interior_facet_integral)s
+
 public:
 
   /// Constructor
   %(classname)s(%(constructor_arguments)s)
-    : ufc::form()%(initializer_list)s
+    : ufc::form< %(classname)s >()%(initializer_list)s
   {
 %(constructor)s
   }
@@ -138,80 +177,93 @@ public:
 %(destructor)s
   }
 
+  /// Create a new finite element for argument function i
+  template < unsigned int I >
+  inline static auto create_finite_element() ->
+    typename std::tuple_element< I, finite_element_types >::type *
+  {
+    using T = typename std::tuple_element< I, finite_element_types >::type;
+    return new T;
+  }
+
+  /// Create a new dofmap for argument function i
+  template < unsigned int I >
+  inline static auto create_dofmap() ->
+    typename std::tuple_element< I, dofmap_types >::type *
+  {
+    using T = typename std::tuple_element< I, dofmap_types >::type;
+    return new T;
+  }
+
+  /// Create a new cell integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_cell_integral() ->
+    typename std::tuple_element< I, cell_integral_types >::type *
+  {
+    using T = typename std::tuple_element< I, cell_integral_types >::type;
+    return new T;
+  }
+
+  /// Create a new exterior facet integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_exterior_facet_integral() ->
+    typename std::tuple_element< I, exterior_facet_integral_types >::type *
+  {
+    using T =
+      typename std::tuple_element< I, exterior_facet_integral_types >::type;
+    return new T;
+  }
+
+  /// Create a new interior facet integral on sub domain i
+  template < unsigned int I >
+  inline static auto create_interior_facet_integral() ->
+    typename std::tuple_element< I, interior_facet_integral_types >::type *
+  {
+    using T = typename std::tuple_element< I, interior_facet_integral_types >::type;
+    return new T;
+  }
+
+private:
+  /// allow ufc_element_type to access private member functions
+  friend ufc_form_type;
+
   /// Return a string identifying the form
-  inline const char* signature() const
+  inline static constexpr const char * signature_impl()
   {
 %(signature)s
   }
 
   /// Return the rank of the global tensor (r)
-  inline unsigned int rank() const
+  inline static constexpr unsigned int rank_impl()
   {
 %(rank)s
   }
 
   /// Return the number of coefficients (n)
-  inline unsigned int num_coefficients() const
+  inline static constexpr unsigned int num_coefficients_impl()
   {
 %(num_coefficients)s
   }
 
   /// Return the number of cell domains
-  inline unsigned int num_cell_integrals() const
+  inline static constexpr unsigned int num_cell_integrals_impl()
   {
 %(num_cell_domains)s
   }
 
   /// Return the number of exterior facet domains
-  inline unsigned int num_exterior_facet_integrals() const
+  inline static constexpr unsigned int num_exterior_facet_integrals_impl()
   {
 %(num_exterior_facet_domains)s
   }
 
   /// Return the number of interior facet domains
-  inline unsigned int num_interior_facet_integrals() const
+  inline static constexpr unsigned int num_interior_facet_integrals_impl()
   {
 %(num_interior_facet_domains)s
   }
-
-  /// Create a new finite element for argument function i
-  ufc::finite_element* create_finite_element(unsigned int i) const;
-
-  /// Create a new dofmap for argument function i
-  ufc::dofmap* create_dofmap(unsigned int i) const;
-
-  /// Create a new cell integral on sub domain i
-  inline ufc::cell_integral* create_cell_integral(unsigned int i) const
-  {
-%(create_cell_integral)s
-  }
-
-  /// Create a new exterior facet integral on sub domain i
-  inline ufc::exterior_facet_integral* create_exterior_facet_integral(unsigned int i) const
-  {
-%(create_exterior_facet_integral)s
-  }
-
-  /// Create a new interior facet integral on sub domain i
-  inline ufc::interior_facet_integral* create_interior_facet_integral(unsigned int i) const
-  {
-%(create_interior_facet_integral)s
-  }
-
 };
 """
 
 form_implementation = """\
-/// Create a new finite element for argument function i
-ufc::finite_element* %(classname)s::create_finite_element(unsigned int i) const
-{
-%(create_finite_element)s
-}
-
-/// Create a new dofmap for argument function i
-ufc::dofmap* %(classname)s::create_dofmap(unsigned int i) const
-{
-%(create_dofmap)s
-}
-
 """

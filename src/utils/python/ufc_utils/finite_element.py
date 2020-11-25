@@ -13,6 +13,10 @@ public:
   using ufc_element_type  = ufc::finite_element< %(classname)s >;
   using sub_element_types = std::tuple< %(create_sub_element)s >;
 
+  /// FIXME
+  // using sub_element_types = typename ufc::traits::join_tuples<
+  //                             typename element_type::sub_element_types >::type;
+
 public:
   /// Constructor
   %(classname)s(%(constructor_arguments)s)
@@ -176,19 +180,14 @@ private:
 %(map_to_reference_cell)s
   }
 
+public:
   /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_element() const ->
+  template < unsigned int I >
+  inline static auto create_sub_element() ->
     typename std::tuple_element< I, sub_element_types >::type *
   {
-    using T = typename std::tuple_element< I, sub_element_types >::type;
+    using T = typename std:: tuple_element< I, sub_element_types >::type;
     return new T;
-  }
-
-  /// Create a new class instance
-  inline element_type * create() const
-  {
-    return new element_type;
   }
 };
 """
@@ -339,21 +338,15 @@ private:
                                           const double *    x,
                                           const ufc::cell & c );
 
+public:
   /// Create a new finite element for sub element i (for a mixed element)
-  template < uint I >
-  inline auto create_sub_element() const ->
+  template < unsigned int I >
+  inline static auto create_sub_element() ->
     typename std::tuple_element< I, sub_element_types >::type *
   {
-    using T = typename std::tuple_element< I, sub_element_types >::type;
+    using T = typename std:: tuple_element< I, sub_element_types >::type;
     return new T;
   }
-
-  /// Create a new class instance
-  inline element_type * create() const
-  {
-    return new element_type;
-  }
-
 };
 """
 
