@@ -1,4 +1,4 @@
-# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.2.0.
+# Code generation format strings for UFC (Unified Form-assembly Code) v. 2.3.0.
 # This code is released into the public domain.
 #
 # The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -23,7 +23,7 @@ class %(classname)s: public ufc::form< %(classname)s >
 {%(members)s
 public:
   using form_type     = %(classname)s;
-  using ufc_form_type = ufc::finite_element< %(classname)s >;
+  using ufc_form_type = ufc::form< %(classname)s >;
 
   using finite_element_types          = std::tuple< %(create_finite_element)s >;
   using dofmap_types                  = std::tuple< %(create_dofmap)s >;
@@ -154,7 +154,7 @@ class %(classname)s: public ufc::form< %(classname)s >
 {%(members)s
 public:
   using form_type     = %(classname)s;
-  using ufc_form_type = ufc::finite_element< %(classname)s >;
+  using ufc_form_type = ufc::form< %(classname)s >;
 
   using finite_element_types          = typename TODO; // %(create_finite_element)s
   using dofmap_types                  = typename TODO; // %(create_dofmap)s

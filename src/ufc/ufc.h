@@ -1,4 +1,4 @@
-// This is UFC (Unified Form-assembly Code) v. 3.0.0.
+// This is UFC (Unified Form-assembly Code) v. 2.3.0.
 // This code is released into the public domain.
 //
 // The FEniCS Project (http://www.fenicsproject.org/) 2006-2013.
@@ -6,11 +6,11 @@
 #ifndef __UFC_H
 #define __UFC_H
 
-#define UFC_VERSION_MAJOR 3
-#define UFC_VERSION_MINOR 0
+#define UFC_VERSION_MAJOR 2
+#define UFC_VERSION_MINOR 3
 #define UFC_VERSION_MAINTENANCE 0
 
-const char UFC_VERSION[] = "3.0.0";
+const char UFC_VERSION[] = "2.3.0";
 
 #include <tuple>
 
