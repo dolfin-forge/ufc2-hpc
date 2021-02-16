@@ -93,7 +93,9 @@ set(UFC_CMAKE_CONFIG_DIR "share/ufc" CACHE PATH "CMake configuration file direct
 # Install ufc.h
 
 set(UFC_H src/ufc/ufc.h)
+set(UFC_GEOMETRY_H src/ufc/ufc_geometry.h)
 install(FILES ${UFC_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
+install(FILES ${UFC_GEOMETRY_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
 
 #------------------------------------------------------------------------------
 # Install Python utils (ufc_utils)
