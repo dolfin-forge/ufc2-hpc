@@ -1,3 +1,5 @@
+2.4.0 [2021-02-16]
+ - moved to upstream ufc
 2.2.0 [2020-03-10]
  - UFC now uses python3
  - removed swig and instant dependency
