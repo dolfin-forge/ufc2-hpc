@@ -8,7 +8,7 @@ cmake_minimum_required(VERSION 2.6)
 
 project(UFC NONE)
 set(UFC_VERSION_MAJOR "2")
-set(UFC_VERSION_MINOR "2")
+set(UFC_VERSION_MINOR "4")
 set(UFC_VERSION_MICRO "0")
 set(UFC_VERSION_STRING "${UFC_VERSION_MAJOR}.${UFC_VERSION_MINOR}.${UFC_VERSION_MICRO}")
 
@@ -24,7 +24,7 @@ set(CMAKE_MODULE_PATH "${UFC_CMAKE_DIR}/modules")
 #------------------------------------------------------------------------------
 # Options
 
-option(UFC_ENABLE_PYTHON "Enable Python extensions." TRUE)
+option(UFC_ENABLE_PYTHON "Enable Python extensions." FALSE)
 
 #------------------------------------------------------------------------------
 # Run tests to find required packages
@@ -93,7 +93,9 @@ set(UFC_CMAKE_CONFIG_DIR "share/ufc" CACHE PATH "CMake configuration file direct
 # Install ufc.h
 
 set(UFC_H src/ufc/ufc.h)
+set(UFC_GEOMETRY_H src/ufc/ufc_geometry.h)
 install(FILES ${UFC_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
+install(FILES ${UFC_GEOMETRY_H} DESTINATION ${UFC_INCLUDE_DIR} COMPONENT Development)
 
 #------------------------------------------------------------------------------
 # Install Python utils (ufc_utils)
